@@ -19,6 +19,8 @@
 /storage/*.key
 /storage/pail
 /vendor
+php.bat
+composer.bat
 Homestead.json
 Homestead.yaml
 Thumbs.db
