@@ -35,11 +35,15 @@ return new class extends Migration
             $table->text('failure_reason')->nullable(); // Social blocks or SSRF/fetch errors
             $table->longText('raw_content')->nullable(); // Extracted text
             $table->string('file_path')->nullable(); // Mirrored to public storage disk
-            $table->binary('file_binary', 16777215)->nullable(); // MySQL LONGBLOB / SQLite BLOB
+            $table->binary('file_binary')->nullable(); // MySQL BLOB/LONGBLOB / SQLite BLOB
             $table->string('file_mime')->nullable();
             $table->unsignedBigInteger('file_size')->nullable();
             $table->timestamps();
         });
+
+        if (DB::getDriverName() === 'mysql') {
+            DB::statement('ALTER TABLE sources MODIFY file_binary LONGBLOB NULL');
+        }
 
         Schema::create('facts', function (Blueprint $table) {
             $table->id();
