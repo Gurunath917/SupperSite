@@ -461,4 +461,43 @@ class ThemeAndDynamicSiteTest extends TestCase
             ->post(route('editor.galleryDelete', $business), ['image_idx' => 0])
             ->assertForbidden();
     }
+
+    public function test_public_site_includes_booking_receipt_generation_and_actions(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Trattoria Bella Italia',
+            'city' => 'Chicago, IL',
+            'slug' => 'trattoria-bella-italia',
+        ]);
+
+        Fact::create([
+            'business_id' => $business->id,
+            'field_name' => 'phone',
+            'fact_value' => '(312) 555-0199',
+            'status' => Fact::STATUS_CONFIRMED,
+        ]);
+
+        $generator = app(WebsiteGeneratorService::class);
+        $draft = $generator->generateFullDraft($business);
+
+        $publishing = app(PublishingService::class);
+        $publishing->publish($business, $user);
+
+        $response = $this->get('/sites/' . $business->slug);
+        $response->assertStatus(200);
+
+        // Assert receipt card structure exists
+        $response->assertSee('id="booking-receipt-card"', false);
+        $response->assertSee('id="receipt-ref-no"', false);
+        $response->assertSee('id="receipt-guest-name"', false);
+        $response->assertSee('id="receipt-slot-time"', false);
+        $response->assertSee('id="receipt-party-size"', false);
+        $response->assertSee('id="receipt-seating-area"', false);
+        $response->assertSee('Table Slot Reserved Successfully!');
+        $response->assertSee('Print / Save PDF');
+        $response->assertSee('printBookingReceipt');
+        $response->assertSee('sendReceiptToWhatsApp');
+    }
 }

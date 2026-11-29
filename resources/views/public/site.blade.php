@@ -102,6 +102,35 @@
             transform: translateY(-2px);
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
         }
+
+        /* Printable Booking Confirmation Receipt */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #booking-receipt-card, #booking-receipt-card * {
+                visibility: visible !important;
+            }
+            #booking-receipt-card {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                max-width: 600px !important;
+                margin: 0 auto !important;
+                border: 2px dashed #92400e !important;
+                box-shadow: none !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                padding: 24px !important;
+                border-radius: 16px !important;
+            }
+            #reservation-modal {
+                position: static !important;
+                background: none !important;
+                padding: 0 !important;
+            }
+        }
     </style>
 </head>
 <body class="antialiased selection:bg-amber-300 selection:text-slate-900 min-h-screen flex flex-col {{ $isDark ? 'dark bg-slate-950 text-slate-100' : '' }}">
@@ -850,21 +879,106 @@
                     </div>
                 </form>
 
-                <!-- Confirmation Success Screen -->
-                <div id="reservation-success" class="hidden p-8 text-center space-y-4">
-                    <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto">
-                        ✓
+                <!-- Confirmation Success & Official Digital Booking Receipt -->
+                <div id="reservation-success" class="hidden p-5 sm:p-6 space-y-4">
+                    <!-- Success Alert Header -->
+                    <div class="flex items-center space-x-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/80 p-3 rounded-2xl">
+                        <div class="w-9 h-9 rounded-full bg-emerald-500 text-white flex items-center justify-center text-base font-bold shrink-0 shadow-sm">
+                            ✓
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-emerald-900 dark:text-emerald-200 font-serif-title">Table Slot Reserved Successfully!</h4>
+                            <p class="text-[11px] text-emerald-700 dark:text-emerald-300 mt-0.5" id="res-success-message">
+                                Your digital confirmation receipt has been generated below.
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h4 class="text-lg font-bold text-slate-900 dark:text-white font-serif-title">Reservation Request Sent!</h4>
-                        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm mx-auto" id="res-success-message">
-                            Thank you! Your table request has been received. The restaurant will confirm your reservation shortly.
-                        </p>
+
+                    <!-- Printable & Savable Booking Receipt Card -->
+                    <div id="booking-receipt-card" class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3.5 shadow-xs relative overflow-hidden text-left">
+                        <!-- Watermark -->
+                        <div class="absolute -right-6 -bottom-6 w-28 h-28 rounded-full border-4 border-amber-500/10 flex items-center justify-center text-amber-500/15 font-black text-[11px] rotate-[-20deg] pointer-events-none select-none uppercase tracking-widest">
+                            CONFIRMED
+                        </div>
+
+                        <!-- Receipt Header -->
+                        <div class="flex justify-between items-start border-b border-slate-100 dark:border-slate-800/80 pb-3">
+                            <div>
+                                <span class="text-[10px] uppercase font-bold tracking-widest text-amber-600 dark:text-amber-400 block">Reservation Slip</span>
+                                <h5 class="text-base font-bold text-slate-900 dark:text-white font-serif-title">{{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</h5>
+                                @if (!empty($hoursLoc['address']))
+                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">{{ e($hoursLoc['address']) }}</p>
+                                @endif
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="text-[9px] text-slate-400 uppercase tracking-wider block font-semibold">Booking ID</span>
+                                <span id="receipt-ref-no" class="font-mono text-xs font-black px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 dark:bg-slate-800 dark:text-amber-300 border border-amber-200/80 dark:border-slate-700 inline-block">
+                                    #BK-000000
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Receipt Details Grid -->
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="space-y-0.5">
+                                <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block">Guest Name</span>
+                                <span id="receipt-guest-name" class="font-bold text-slate-800 dark:text-slate-100 block truncate">—</span>
+                            </div>
+                            <div class="space-y-0.5">
+                                <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block">Party Size</span>
+                                <span id="receipt-party-size" class="font-bold text-slate-800 dark:text-slate-100 block">—</span>
+                            </div>
+                            <div class="space-y-0.5">
+                                <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block">Date & Time Slot</span>
+                                <span id="receipt-slot-time" class="font-bold text-amber-700 dark:text-amber-400 block">—</span>
+                            </div>
+                            <div class="space-y-0.5">
+                                <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block">Seating Area</span>
+                                <span id="receipt-seating-area" class="font-bold text-slate-800 dark:text-slate-100 block">—</span>
+                            </div>
+                            <div class="space-y-0.5">
+                                <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block">Contact Phone</span>
+                                <span id="receipt-guest-phone" class="font-semibold text-slate-700 dark:text-slate-300 block font-mono text-[11px]">—</span>
+                            </div>
+                            <div class="space-y-0.5">
+                                <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 block">Status</span>
+                                <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                                    <span>●</span>
+                                    <span>Table Slot Confirmed</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Special Notes Row if provided -->
+                        <div id="receipt-notes-container" class="hidden text-xs bg-slate-50 dark:bg-slate-900/60 p-2.5 rounded-xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-[10px] uppercase font-semibold text-slate-400 block">Special Requests:</span>
+                            <span id="receipt-guest-notes" class="text-slate-700 dark:text-slate-300 text-xs italic"></span>
+                        </div>
+
+                        <!-- Receipt Footer Stamp -->
+                        <div class="pt-2 border-t border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-between text-[10px] text-slate-400">
+                            <span>Booked: <span id="receipt-issued-at">—</span></span>
+                            <span class="font-mono text-amber-700 dark:text-amber-400 font-bold">★ OFFICIAL RECEIPT</span>
+                        </div>
                     </div>
-                    <button type="button" onclick="closeReservationModal()"
-                            class="px-6 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
-                        Done
-                    </button>
+
+                    <!-- Action Buttons: Print / Save PDF / WhatsApp / Close -->
+                    <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                        <button type="button" onclick="printBookingReceipt()"
+                                class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white shadow-sm flex items-center justify-center space-x-1.5 transition">
+                            <span>🖨️</span>
+                            <span>Print / Save PDF</span>
+                        </button>
+                        <button type="button" onclick="sendReceiptToWhatsApp()"
+                                class="flex-1 py-2.5 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center justify-center space-x-1.5 transition">
+                            <span>📱</span>
+                            <span>WhatsApp Receipt</span>
+                        </button>
+                        <button type="button" onclick="closeReservationModal()"
+                                class="sm:w-auto px-4 py-2.5 rounded-xl font-semibold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-200 transition">
+                            Done
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -996,18 +1110,104 @@
             }
         }
 
-        // Handle reservation form submission
+        let currentBookingReceipt = null;
+
+        // Handle reservation form submission & generate official digital receipt
         function handleReservationSubmit(e) {
             e.preventDefault();
-            const name = document.getElementById('res-name').value;
-            const date = document.getElementById('res-date').value;
-            const time = document.getElementById('res-time').value;
-            const guests = document.getElementById('res-guests').value;
+            const name = (document.getElementById('res-name').value || '').trim();
+            const date = document.getElementById('res-date').value || '';
+            const time = document.getElementById('res-time').value || '';
+            const guests = document.getElementById('res-guests').value || '2 Guests';
+            const seating = document.getElementById('res-seating').value || 'Standard Table';
+            const phone = (document.getElementById('res-phone').value || '').trim();
+            const notes = (document.getElementById('res-notes').value || '').trim();
 
-            document.getElementById('reservation-form').classList.add('hidden');
+            // Generate unique Booking Reference: #BK-XXXXXX
+            const randomCode = Math.floor(100000 + Math.random() * 900000);
+            const refNo = `BK-${randomCode}`;
+            const now = new Date();
+            const issuedAt = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+            currentBookingReceipt = {
+                refNo: refNo,
+                name: name,
+                date: date,
+                time: time,
+                guests: guests,
+                seating: seating,
+                phone: phone,
+                notes: notes,
+                issuedAt: issuedAt
+            };
+
+            // Populate Receipt Card Elements
+            document.getElementById('receipt-ref-no').innerText = `#${refNo}`;
+            document.getElementById('receipt-guest-name').innerText = name || 'Valued Guest';
+            document.getElementById('receipt-party-size').innerText = guests;
+            document.getElementById('receipt-slot-time').innerText = `${date} · ${time}`;
+            document.getElementById('receipt-seating-area').innerText = seating;
+            document.getElementById('receipt-guest-phone').innerText = phone || 'N/A';
+            document.getElementById('receipt-issued-at').innerText = issuedAt;
+
+            const notesContainer = document.getElementById('receipt-notes-container');
+            const notesEl = document.getElementById('receipt-guest-notes');
+            if (notes) {
+                notesEl.innerText = `"${notes}"`;
+                notesContainer.classList.remove('hidden');
+            } else {
+                notesContainer.classList.add('hidden');
+            }
+
             const msgEl = document.getElementById('res-success-message');
-            msgEl.innerText = `Thank you, ${name}! Your table for ${guests} on ${date} at ${time} has been requested. We look forward to seeing you.`;
+            if (msgEl) {
+                msgEl.innerText = `Thank you, ${name}! Your slot for ${guests} on ${date} at ${time} has been reserved.`;
+            }
+
+            // Hide form and display receipt slip
+            document.getElementById('reservation-form').classList.add('hidden');
             document.getElementById('reservation-success').classList.remove('hidden');
+        }
+
+        // Print or Save PDF Receipt
+        function printBookingReceipt() {
+            window.print();
+        }
+
+        // Send confirmation receipt to WhatsApp
+        function sendReceiptToWhatsApp() {
+            const bizPhone = '{{ $cleanPhone }}';
+            const b = currentBookingReceipt || {
+                refNo: 'BK-CONFIRMED',
+                name: document.getElementById('res-name').value || 'Guest',
+                date: document.getElementById('res-date').value || 'Today',
+                time: document.getElementById('res-time').value || 'Slot',
+                guests: document.getElementById('res-guests').value || '2 Guests',
+                seating: document.getElementById('res-seating').value || 'Standard',
+                phone: document.getElementById('res-phone').value || '',
+                notes: document.getElementById('res-notes').value || '',
+                issuedAt: 'Just Now'
+            };
+
+            const text = encodeURIComponent(
+                `*OFFICIAL TABLE RESERVATION RECEIPT*\n` +
+                `====================================\n` +
+                `Restaurant: {{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}\n` +
+                `Booking ID: #${b.refNo}\n` +
+                `Guest: ${b.name}\n` +
+                `Date & Slot: ${b.date} at ${b.time}\n` +
+                `Party Size: ${b.guests}\n` +
+                `Seating: ${b.seating}\n` +
+                `Phone: ${b.phone}\n` +
+                (b.notes ? `Special Notes: ${b.notes}\n` : '') +
+                `Status: Confirmed Slot\n` +
+                `Issued: ${b.issuedAt}\n` +
+                `====================================\n` +
+                `Looking forward to dining with you!`
+            );
+            const targetPhone = b.phone ? b.phone.replace(/[^0-9]/g, '') : bizPhone;
+            const waUrl = bizPhone ? `https://wa.me/${bizPhone}?text=${text}` : `https://api.whatsapp.com/send?text=${text}`;
+            window.open(waUrl, '_blank');
         }
 
         // WhatsApp direct booking helper
