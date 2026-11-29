@@ -140,7 +140,7 @@
     @endphp
 
     <!-- Top Sticky Navigation Bar -->
-    <header role="banner" id="main-nav" class="sticky {{ !empty($isPreview) ? 'top-10' : 'top-0' }} z-40 backdrop-blur-md transition-all duration-300 border-b border-amber-500/15 bg-slate-950/85 text-white shadow-md">
+    <header role="banner" id="main-nav" class="sticky {{ !empty($isPreview) ? 'top-10' : 'top-0' }} z-40 backdrop-blur-md transition-all duration-300 border-b border-amber-500/20 bg-slate-950/70 text-white shadow-lg">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
             <!-- Brand & Live Open Status Pill -->
             <a href="#hero" class="flex flex-col group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:rounded-lg p-1" aria-label="{{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }} Home">
@@ -292,17 +292,19 @@
                      fetchpriority="high"
                      loading="eager"
                      decoding="async"
-                     class="w-full h-full object-cover object-center transform scale-102 filter brightness-[0.85]">
+                     class="w-full h-full object-cover object-center transform scale-100 filter contrast-[1.08] saturate-[1.15] brightness-[0.98] transition-transform duration-700">
             </picture>
-            <!-- High-Contrast Dark Overlay (Consistent Gold & Cream Palette, WCAG AAA Compliant) -->
+            <!-- Crystal-Clear Cinematic Overlay: Clear Midsection to Showcase Food Details with Balanced Vignette -->
             <div class="absolute inset-0 z-[1] pointer-events-none"
-                 style="background: linear-gradient(180deg, rgba(8, 10, 16, 0.88) 0%, rgba(8, 10, 16, 0.68) 40%, rgba(8, 10, 16, 0.96) 100%);"></div>
+                 style="background: linear-gradient(180deg, rgba(8, 10, 16, 0.62) 0%, rgba(8, 10, 16, 0.26) 32%, rgba(8, 10, 16, 0.30) 65%, rgba(8, 10, 16, 0.88) 100%);"></div>
             <div class="absolute inset-0 z-[2] pointer-events-none"
-                 style="background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.88) 100%);"></div>
+                 style="background: radial-gradient(ellipse at center, transparent 38%, rgba(8, 10, 16, 0.52) 100%);"></div>
+            <div class="absolute inset-0 z-[3] pointer-events-none"
+                 style="background: radial-gradient(circle at 50% 36%, rgba(245, 158, 11, 0.08) 0%, transparent 60%);"></div>
         @else
             <!-- Ambient Dark Gold & Charcoal Palette Fallback -->
             <div class="absolute inset-0 z-0 pointer-events-none"
-                 style="background: radial-gradient(circle at 50% 25%, rgba(212, 175, 55, 0.12) 0%, rgba(8, 10, 16, 0.95) 75%, #050608 100%);"></div>
+                 style="background: radial-gradient(circle at 50% 25%, rgba(212, 175, 55, 0.16) 0%, rgba(8, 10, 16, 0.95) 75%, #050608 100%);"></div>
         @endif
 
         <!-- Main Hero Content Container (Optimized for Mobile, Tablet, and Desktop) -->
@@ -312,19 +314,19 @@
             @if (!empty($verifiedCuisine) || !empty($verifiedCity) || !empty($hero['badge']))
                 <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" aria-label="Verified restaurant tags">
                     @if (!empty($verifiedCuisine))
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/60 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-xs">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/65 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-md">
                             <span aria-hidden="true">🍽️</span>
                             <span>{{ html_entity_decode($verifiedCuisine, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</span>
                         </span>
                     @endif
                     @if (!empty($verifiedCity))
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/60 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-xs">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/65 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-md">
                             <span aria-hidden="true">📍</span>
                             <span>{{ html_entity_decode($verifiedCity, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</span>
                         </span>
                     @endif
                     @if (!empty($hero['badge']) && (empty($verifiedCuisine) || !str_contains($hero['badge'], $verifiedCuisine)))
-                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/60 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-xs">
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/65 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-md">
                             <span aria-hidden="true">✨</span>
                             <span>{{ html_entity_decode($hero['badge'], ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</span>
                         </span>
@@ -334,13 +336,15 @@
 
             <!-- Primary Restaurant H1 (Grand Typography, Gold/Cream Contrast) -->
             <h1 id="hero-heading"
-                class="font-serif-title text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-[#fffdfa] leading-[1.08] drop-shadow-md">
+                class="font-serif-title text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-[#fffdfa] leading-[1.08] drop-shadow-2xl"
+                style="text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95);">
                 {{ html_entity_decode($hero['headline'] ?? $bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
             </h1>
 
             <!-- Concise Subtitle Generated Strictly from Verified Business Facts -->
             @if (!empty($hero['subheadline']))
-                <p class="text-base sm:text-xl md:text-2xl text-[#f3ede1]/90 font-light max-w-2xl mx-auto leading-relaxed drop-shadow-xs">
+                <p class="text-base sm:text-xl md:text-2xl text-[#f3ede1] font-light max-w-2xl mx-auto leading-relaxed drop-shadow-lg"
+                   style="text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);">
                     {{ html_entity_decode($hero['subheadline'], ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </p>
             @endif
