@@ -221,8 +221,8 @@ PROMPT;
         $extracted = [];
 
         // 1. Phone extraction
-        // Matches (123) 456-7890, 123-456-7890, +1 123 456 7890, +91 98765 43210
-        if (preg_match_all('/(?:(?:\+?[0-9]{1,3}[-.\s]?)?\(?[0-9]{2,4}\)?[-.\s]?[0-9]{3,4}[-.\s]?[0-9]{3,4})/m', $content, $matches, PREG_OFFSET_CAPTURE)) {
+        // Matches (123) 456-7890, 123-456-7890, +1 123 456 7890, +91 98220 14555, 9822014555
+        if (preg_match_all('/(?:(?:\+?[0-9]{1,3}[-.\s]?)?\(?[0-9]{2,5}\)?[-.\s]?[0-9]{3,5}[-.\s]?[0-9]{4,5})/m', $content, $matches, PREG_OFFSET_CAPTURE)) {
             $seenPhones = [];
             foreach ($matches[0] as $match) {
                 $rawPhone = trim($match[0]);
@@ -302,11 +302,13 @@ PROMPT;
             ];
         }
 
-        // 5. Menu Items extraction (matches "Dish Name ... $XX.XX" or similar patterns)
-        if (preg_match_all('/([A-Z][a-zA-Z\s\',-]{3,35})\s*[\-–:]?\s*(\$\d+(?:\.\d{2})?|\d+\s*(?:USD|EUR|GBP|INR))/m', $content, $matches, PREG_SET_ORDER)) {
+        // 5. Menu Items extraction (matches "Dish Name ... ₹XX", "Dish Name ... Rs. XX", or "$XX.XX")
+        if (preg_match_all('/([A-Z][a-zA-Z0-9\s\',&()-]{3,45})\s*[\-–:]?\s*((?:₹|Rs\.?|\$)\s*\d+(?:\.\d{2})?|\d+\s*(?:USD|EUR|GBP|INR))/mu', $content, $matches, PREG_SET_ORDER)) {
             $count = 0;
             foreach ($matches as $match) {
-                $dishName = trim($match[1]);
+                $rawNameLines = explode("\n", $match[1]);
+                $dishName = trim(end($rawNameLines));
+                $dishName = rtrim($dishName, " -–:");
                 $price = trim($match[2]);
                 // Filter false positives
                 if (strlen($dishName) > 3 && !preg_match('/^(Phone|Tel|Call|Email|Address|Open|Hours|Total|Tax|Subtotal)$/i', $dishName)) {
