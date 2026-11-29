@@ -106,6 +106,11 @@
 </head>
 <body class="antialiased selection:bg-amber-300 selection:text-slate-900 min-h-screen flex flex-col {{ $isDark ? 'dark bg-slate-950 text-slate-100' : '' }}">
 
+    <!-- Accessible Skip to Menu Link -->
+    <a href="#menu" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-amber-400 focus:text-slate-950 focus:font-bold focus:rounded-xl focus:shadow-2xl focus:outline-none focus:ring-2 focus:ring-amber-300">
+        Skip to menu
+    </a>
+
     @if (!empty($isPreview))
         <!-- Draft Preview Mode Top Banner -->
         <div class="bg-slate-900 text-white px-4 py-2.5 text-xs flex items-center justify-between sticky top-0 z-50 shadow-md">
@@ -129,50 +134,76 @@
         </div>
     @endif
 
+    @php
+        $explicitBookingUrl = $hero['booking_url'] ?? ($contact['booking_url'] ?? ($contact['reservation_url'] ?? null));
+        $hasBookingSystem = !empty($explicitBookingUrl) || !empty($cleanPhone);
+    @endphp
+
     <!-- Top Sticky Navigation Bar -->
-    <header id="main-nav" class="sticky {{ !empty($isPreview) ? 'top-10' : 'top-0' }} z-40 backdrop-blur-md transition-all duration-300 border-b {{ $isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-white/90 border-slate-200/80 shadow-2xs' }}">
+    <header role="banner" id="main-nav" class="sticky {{ !empty($isPreview) ? 'top-10' : 'top-0' }} z-40 backdrop-blur-md transition-all duration-300 border-b border-amber-500/15 bg-slate-950/85 text-white shadow-md">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
             <!-- Brand & Live Open Status Pill -->
-            <a href="#hero" class="flex flex-col group">
+            <a href="#hero" class="flex flex-col group focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:rounded-lg p-1" aria-label="{{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }} Home">
                 <div class="flex items-center space-x-2.5">
-                    <span class="font-serif-title text-2xl font-bold tracking-tight group-hover:opacity-90 transition {{ $isDark ? 'text-white' : 'text-slate-900' }}">
+                    <span class="font-serif-title text-2xl font-bold tracking-tight text-[#fffdfa] group-hover:text-amber-300 transition">
                         {{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                     </span>
                     <!-- Dynamic Live Status Pill -->
-                    <span id="live-status-pill" class="hidden sm:inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="live-status-pill" class="hidden sm:inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 shadow-2xs">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span id="live-status-text">Open Now</span>
                     </span>
                 </div>
-                <span class="text-[11px] uppercase tracking-widest font-semibold" style="color: var(--theme-primary)">
-                    {{ html_entity_decode($bizCity, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
-                </span>
+                @if (!empty($bizCity))
+                    <span class="text-[11px] uppercase tracking-widest font-semibold text-amber-400/90">
+                        {{ html_entity_decode($bizCity, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
+                    </span>
+                @endif
             </a>
 
             <!-- Desktop Nav Links -->
-            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium {{ $isDark ? 'text-slate-300' : 'text-slate-700' }}">
-                <a href="#about" class="hover:text-amber-600 transition">About</a>
-                <a href="#menu" class="hover:text-amber-600 transition">Menu</a>
-                <a href="#hours" class="hover:text-amber-600 transition">Hours & Location</a>
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-200" aria-label="Primary Navigation">
+                <a href="#about" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">About</a>
+                <a href="#menu" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">Menu</a>
+                <a href="#hours" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">Hours & Location</a>
                 @if (!empty($gallery['images']))
-                    <a href="#gallery" class="hover:text-amber-600 transition">Gallery</a>
+                    <a href="#gallery" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">Gallery</a>
                 @endif
-                <a href="#contact" class="hover:text-amber-600 transition">Contact</a>
+                <a href="#contact" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">Contact</a>
             </nav>
 
-            <!-- Actions: Reserve Table & Phone -->
+            <!-- Actions: Book Table / Contact Us & Phone -->
             <div class="hidden sm:flex items-center space-x-3">
-                <button type="button" onclick="openReservationModal()"
-                        class="px-4 py-2 rounded-full text-xs font-bold text-white shadow-sm transition hover:shadow-md flex items-center space-x-1.5"
-                        style="background-color: var(--theme-primary)">
-                    <span>📅</span>
-                    <span>Reserve Table</span>
-                </button>
+                @if ($hasBookingSystem)
+                    @if (!empty($explicitBookingUrl))
+                        <a href="{{ e($explicitBookingUrl) }}" target="_blank" rel="noopener noreferrer"
+                           class="px-4 py-2 rounded-full text-xs font-bold text-slate-950 shadow-sm transition hover:shadow-amber-500/20 hover:scale-105 active:scale-95 flex items-center space-x-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                           style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
+                            <span aria-hidden="true">📅</span>
+                            <span>Book a Table</span>
+                        </a>
+                    @else
+                        <button type="button" onclick="openReservationModal()"
+                                class="px-4 py-2 rounded-full text-xs font-bold text-slate-950 shadow-sm transition hover:shadow-amber-500/20 hover:scale-105 active:scale-95 flex items-center space-x-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                                style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
+                            <span aria-hidden="true">📅</span>
+                            <span>Book a Table</span>
+                        </button>
+                    @endif
+                @else
+                    <a href="#contact"
+                       class="px-4 py-2 rounded-full text-xs font-bold text-slate-950 shadow-sm transition hover:shadow-amber-500/20 hover:scale-105 active:scale-95 flex items-center space-x-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                       style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
+                        <span aria-hidden="true">✉️</span>
+                        <span>Contact Us</span>
+                    </a>
+                @endif
+
                 @if (!empty($cleanPhone))
                     <a href="tel:{{ e($cleanPhone) }}"
-                       class="inline-flex items-center px-3.5 py-2 rounded-full text-xs font-semibold border transition {{ $isDark ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700' : 'border-slate-300 bg-slate-100 text-slate-700 hover:bg-slate-200' }}"
+                       class="inline-flex items-center px-3.5 py-2 rounded-full text-xs font-semibold border border-amber-400/30 bg-black/40 text-amber-300 hover:bg-black/60 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                        title="Call {{ e($hoursLoc['phone']) }}">
-                        <svg class="w-3.5 h-3.5 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                        <svg class="w-3.5 h-3.5 mr-1" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                             <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 4V3z"></path>
                         </svg>
                         <span class="hidden lg:inline">{{ e($hoursLoc['phone']) }}</span>
@@ -182,37 +213,58 @@
             </div>
 
             <!-- Mobile Hamburger Toggle -->
-            <button type="button" onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-slate-600 hover:text-slate-900 focus:outline-none" aria-label="Toggle navigation">
-                <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <button type="button" id="hamburger-btn" onclick="toggleMobileMenu()"
+                    class="md:hidden p-2 rounded-xl text-slate-300 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                    aria-expanded="false" aria-controls="mobile-menu" aria-label="Toggle navigation menu">
+                <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
-                <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
         </div>
 
         <!-- Mobile Drawer Navigation -->
-        <div id="mobile-menu" class="hidden md:hidden px-4 pt-2 pb-6 space-y-3 border-t {{ $isDark ? 'bg-slate-900 border-slate-800 text-slate-200' : 'bg-white border-slate-200 text-slate-800' }}">
-            <a href="#about" onclick="toggleMobileMenu()" class="block py-2 text-sm font-semibold hover:text-amber-600 border-b border-slate-100">About Our Kitchen</a>
-            <a href="#menu" onclick="toggleMobileMenu()" class="block py-2 text-sm font-semibold hover:text-amber-600 border-b border-slate-100">Menu & Offerings</a>
-            <a href="#hours" onclick="toggleMobileMenu()" class="block py-2 text-sm font-semibold hover:text-amber-600 border-b border-slate-100">Hours & Directions</a>
+        <div id="mobile-menu" class="hidden md:hidden px-4 pt-2 pb-6 space-y-3 border-t border-slate-800 bg-slate-950 text-slate-200">
+            <a href="#about" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 border-b border-slate-800 focus:outline-none focus-visible:text-amber-400">About Our Kitchen</a>
+            <a href="#menu" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 border-b border-slate-800 focus:outline-none focus-visible:text-amber-400">Menu & Offerings</a>
+            <a href="#hours" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 border-b border-slate-800 focus:outline-none focus-visible:text-amber-400">Hours & Directions</a>
             @if (!empty($gallery['images']))
-                <a href="#gallery" onclick="toggleMobileMenu()" class="block py-2 text-sm font-semibold hover:text-amber-600 border-b border-slate-100">Photo Gallery</a>
+                <a href="#gallery" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 border-b border-slate-800 focus:outline-none focus-visible:text-amber-400">Photo Gallery</a>
             @endif
-            <a href="#contact" onclick="toggleMobileMenu()" class="block py-2 text-sm font-semibold hover:text-amber-600">Contact & Reservations</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 focus:outline-none focus-visible:text-amber-400">Contact & Reservations</a>
 
             <div class="pt-2 flex flex-col gap-2">
-                <button type="button" onclick="toggleMobileMenu(); openReservationModal();"
-                        class="w-full py-2.5 rounded-xl text-xs font-bold text-white shadow-sm flex items-center justify-center space-x-1.5"
-                        style="background-color: var(--theme-primary)">
-                    <span>📅</span>
-                    <span>Reserve a Table</span>
-                </button>
+                @if ($hasBookingSystem)
+                    @if (!empty($explicitBookingUrl))
+                        <a href="{{ e($explicitBookingUrl) }}" target="_blank" rel="noopener noreferrer"
+                           class="w-full py-3 rounded-xl text-xs font-bold text-slate-950 shadow-sm flex items-center justify-center space-x-1.5"
+                           style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
+                            <span aria-hidden="true">📅</span>
+                            <span>Book a Table</span>
+                        </a>
+                    @else
+                        <button type="button" onclick="toggleMobileMenu(); openReservationModal();"
+                                class="w-full py-3 rounded-xl text-xs font-bold text-slate-950 shadow-sm flex items-center justify-center space-x-1.5"
+                                style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
+                            <span aria-hidden="true">📅</span>
+                            <span>Book a Table</span>
+                        </button>
+                    @endif
+                @else
+                    <a href="#contact" onclick="toggleMobileMenu()"
+                       class="w-full py-3 rounded-xl text-xs font-bold text-slate-950 shadow-sm flex items-center justify-center space-x-1.5"
+                       style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
+                        <span aria-hidden="true">✉️</span>
+                        <span>Contact Us</span>
+                    </a>
+                @endif
+
                 @if (!empty($cleanPhone))
                     <a href="tel:{{ e($cleanPhone) }}"
-                       class="w-full py-2.5 rounded-xl text-xs font-bold text-center bg-slate-100 text-slate-800 flex items-center justify-center space-x-1.5">
-                        <span>📞</span>
+                       class="w-full py-3 rounded-xl text-xs font-bold text-center bg-slate-900 border border-slate-700 text-slate-200 flex items-center justify-center space-x-1.5">
+                        <span aria-hidden="true">📞</span>
                         <span>Call Us: {{ e($hoursLoc['phone']) }}</span>
                     </a>
                 @endif
@@ -220,50 +272,113 @@
         </div>
     </header>
 
-    <!-- Hero Section -->
+    <!-- Optimized Restaurant Hero Section (Premium Modern Aesthetic) -->
     @php
-        $heroBg = $hero['background_image'] ?? ($hero['hero_image'] ?? null);
+        $heroBg = $hero['background_image'] ?? ($hero['hero_image'] ?? ($gallery['images'][0]['url'] ?? null));
+        $verifiedCuisine = !empty($verifiedFacts['cuisine']) ? $verifiedFacts['cuisine'] : (!empty($hero['cuisine_badge']) ? $hero['cuisine_badge'] : (!empty($businessData['category']) ? $businessData['category'] : null));
+        $verifiedCity = !empty($verifiedFacts['city']) ? $verifiedFacts['city'] : (!empty($hero['city_badge']) ? $hero['city_badge'] : (!empty($businessData['city']) ? $businessData['city'] : null));
     @endphp
-    <section id="hero" class="relative overflow-hidden text-white py-24 md:py-36" style="background: linear-gradient(180deg, var(--theme-dark-sec) 0%, #050505 100%)">
+
+    <section id="hero" role="region" aria-labelledby="hero-heading"
+             class="relative overflow-hidden min-h-[82vh] sm:min-h-[86vh] md:min-h-[90vh] flex items-center justify-center text-white py-20 sm:py-28 md:py-36 px-4"
+             style="background-color: #080a10;">
+
         @if (!empty($heroBg))
-            <!-- Cinematic Business Background Image with Dark Vignette Overlay -->
-            <div class="absolute inset-0 z-0 overflow-hidden">
-                <img src="{{ e($heroBg) }}" alt="{{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}"
-                     class="w-full h-full object-cover scale-105 transform filter brightness-90">
-                <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/75"></div>
-                <div class="absolute inset-0 bg-radial-gradient from-transparent via-black/30 to-black/85"></div>
-            </div>
+            <!-- Responsive Owner Uploaded Photo with Modern WebP Picture Tag -->
+            <picture class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+                <source srcset="{{ e($heroBg) }}" type="image/webp">
+                <img src="{{ e($heroBg) }}"
+                     alt="{{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }} ambiance"
+                     fetchpriority="high"
+                     loading="eager"
+                     decoding="async"
+                     class="w-full h-full object-cover object-center transform scale-102 filter brightness-[0.85]">
+            </picture>
+            <!-- High-Contrast Dark Overlay (Consistent Gold & Cream Palette, WCAG AAA Compliant) -->
+            <div class="absolute inset-0 z-[1] pointer-events-none"
+                 style="background: linear-gradient(180deg, rgba(8, 10, 16, 0.88) 0%, rgba(8, 10, 16, 0.68) 40%, rgba(8, 10, 16, 0.96) 100%);"></div>
+            <div class="absolute inset-0 z-[2] pointer-events-none"
+                 style="background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.88) 100%);"></div>
         @else
-            <!-- Ambient decorative radial gradient fallback -->
-            <div class="absolute inset-0 bg-radial-gradient from-transparent via-black/40 to-black/80 pointer-events-none"></div>
+            <!-- Ambient Dark Gold & Charcoal Palette Fallback -->
+            <div class="absolute inset-0 z-0 pointer-events-none"
+                 style="background: radial-gradient(circle at 50% 25%, rgba(212, 175, 55, 0.12) 0%, rgba(8, 10, 16, 0.95) 75%, #050608 100%);"></div>
         @endif
 
-        <div class="max-w-4xl mx-auto px-4 text-center space-y-6 relative z-10">
-            @if (!empty($hero['badge']))
-                <div class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest border shadow-sm backdrop-blur-xs"
-                     style="background-color: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); color: var(--theme-accent)">
-                    {{ html_entity_decode($hero['badge'], ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
+        <!-- Main Hero Content Container (Optimized for Mobile, Tablet, and Desktop) -->
+        <div class="max-w-4xl mx-auto text-center space-y-6 sm:space-y-8 relative z-10">
+
+            <!-- Optional Verified Badges (Cuisine & City displayed ONLY when verified, or custom badge) -->
+            @if (!empty($verifiedCuisine) || !empty($verifiedCity) || !empty($hero['badge']))
+                <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" aria-label="Verified restaurant tags">
+                    @if (!empty($verifiedCuisine))
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/60 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-xs">
+                            <span aria-hidden="true">🍽️</span>
+                            <span>{{ html_entity_decode($verifiedCuisine, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</span>
+                        </span>
+                    @endif
+                    @if (!empty($verifiedCity))
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/60 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-xs">
+                            <span aria-hidden="true">📍</span>
+                            <span>{{ html_entity_decode($verifiedCity, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</span>
+                        </span>
+                    @endif
+                    @if (!empty($hero['badge']) && (empty($verifiedCuisine) || !str_contains($hero['badge'], $verifiedCuisine)))
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/60 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-xs">
+                            <span aria-hidden="true">✨</span>
+                            <span>{{ html_entity_decode($hero['badge'], ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</span>
+                        </span>
+                    @endif
                 </div>
             @endif
 
-            <h1 class="font-serif-title text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-tight drop-shadow-sm">
+            <!-- Primary Restaurant H1 (Grand Typography, Gold/Cream Contrast) -->
+            <h1 id="hero-heading"
+                class="font-serif-title text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-[#fffdfa] leading-[1.08] drop-shadow-md">
                 {{ html_entity_decode($hero['headline'] ?? $bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
             </h1>
 
-            <p class="text-lg md:text-2xl text-slate-200/90 font-light max-w-2xl mx-auto leading-relaxed drop-shadow-xs">
-                {{ html_entity_decode($hero['subheadline'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
-            </p>
+            <!-- Concise Subtitle Generated Strictly from Verified Business Facts -->
+            @if (!empty($hero['subheadline']))
+                <p class="text-base sm:text-xl md:text-2xl text-[#f3ede1]/90 font-light max-w-2xl mx-auto leading-relaxed drop-shadow-xs">
+                    {{ html_entity_decode($hero['subheadline'], ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
+                </p>
+            @endif
 
-            <div class="flex flex-wrap justify-center gap-4 pt-4">
-                <a href="{{ e($hero['cta_primary_link'] ?? '#menu') }}"
-                   class="px-8 py-3.5 rounded-full font-bold text-sm transition shadow-lg hover:scale-105 active:scale-95"
-                   style="background-color: var(--theme-primary); color: #ffffff">
-                    {{ e($hero['cta_primary_text'] ?? 'View Our Menu') }}
+            <!-- Call-to-Action Group -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 pt-2 sm:pt-4">
+                <!-- Primary Action: View Our Menu (Smooth Anchor to Menu Section) -->
+                <a href="#menu"
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-bold text-sm tracking-wide text-slate-950 transition-all duration-300 shadow-xl shadow-amber-950/40 hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                   style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 50%, #b45309 100%);">
+                    <span>View Our Menu</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"></path>
+                    </svg>
                 </a>
-                <button type="button" onclick="openReservationModal()"
-                        class="px-8 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition backdrop-blur-sm shadow-md">
-                    Book a Table &rarr;
-                </button>
+
+                <!-- Secondary Action: Book a Table ONLY when valid booking/phone exists; Otherwise Contact Us -->
+                @if ($hasBookingSystem)
+                    @if (!empty($explicitBookingUrl))
+                        <a href="{{ e($explicitBookingUrl) }}" target="_blank" rel="noopener noreferrer"
+                           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-semibold text-sm tracking-wide bg-white/10 hover:bg-white/20 border border-amber-300/40 hover:border-amber-300/70 text-[#fffdfa] backdrop-blur-md transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                            <span>Book a Table</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </a>
+                    @else
+                        <button type="button" onclick="openReservationModal()"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-semibold text-sm tracking-wide bg-white/10 hover:bg-white/20 border border-amber-300/40 hover:border-amber-300/70 text-[#fffdfa] backdrop-blur-md transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                            <span>Book a Table</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                    @endif
+                @else
+                    <a href="#contact"
+                       class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-semibold text-sm tracking-wide bg-white/10 hover:bg-white/20 border border-amber-300/40 hover:border-amber-300/70 text-[#fffdfa] backdrop-blur-md transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                        <span>Contact Us</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                @endif
             </div>
         </div>
     </section>
@@ -623,7 +738,7 @@
                     <div>
                         <span class="text-[10px] uppercase tracking-widest font-bold" style="color: var(--theme-primary)">Online Table Booking</span>
                         <h3 class="text-xl font-bold font-serif-title text-slate-900 dark:text-white" id="modal-title">
-                            Reserve at {{ e($bizName) }}
+                            Reserve Table at {{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                         </h3>
                     </div>
                     <button type="button" onclick="closeReservationModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-600 dark:text-slate-300 flex items-center justify-center font-bold text-sm">

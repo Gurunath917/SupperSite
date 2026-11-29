@@ -226,9 +226,10 @@ class EditorController extends Controller
 
         $sections = $draft->sections;
         $theme = $draft->theme_config;
+        $verifiedFacts = $this->generator->getVerifiedFactPayload($business);
         $isPreview = true;
 
-        return view('public.site', compact('business', 'sections', 'theme', 'isPreview'));
+        return view('public.site', compact('business', 'sections', 'theme', 'verifiedFacts', 'isPreview'));
     }
 
     protected function authorizeBusiness(Business $business): void

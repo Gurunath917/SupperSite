@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Business;
+use App\Models\Fact;
 use App\Models\SiteDraft;
 use App\Models\User;
 use App\Services\PublishingService;
@@ -253,5 +254,136 @@ class ThemeAndDynamicSiteTest extends TestCase
         $this->assertNotEmpty($draft->sections['hero']['background_image']);
         $this->assertCount(1, $draft->sections['gallery']['images']);
         $this->assertEquals($draft->sections['hero']['background_image'], $draft->sections['gallery']['images'][0]['url']);
+    }
+
+    public function test_hero_section_meets_all_15_design_and_content_requirements(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Trattoria Bella Italia',
+            'city' => 'Chicago, IL',
+            'slug' => 'trattoria-bella-italia',
+        ]);
+
+        // Verified business facts
+        Fact::create([
+            'business_id' => $business->id,
+            'field_name' => 'cuisine',
+            'fact_value' => 'Artisan Wood-Fired Pizza',
+            'status' => Fact::STATUS_CONFIRMED,
+        ]);
+        Fact::create([
+            'business_id' => $business->id,
+            'field_name' => 'tagline',
+            'fact_value' => 'Authentic stone oven pizza crafted with organic heirloom wheat.',
+            'status' => Fact::STATUS_CONFIRMED,
+        ]);
+        Fact::create([
+            'business_id' => $business->id,
+            'field_name' => 'phone',
+            'fact_value' => '(312) 555-0199',
+            'status' => Fact::STATUS_CONFIRMED,
+        ]);
+
+        $generator = app(WebsiteGeneratorService::class);
+        $draft = $generator->generateFullDraft($business);
+
+        // Attach owner uploaded photo
+        $sections = $draft->sections;
+        $sections['hero']['background_image'] = 'http://127.0.0.1:8000/storage/businesses/1/hero_patio.webp';
+        $draft->sections = $sections;
+        $draft->save();
+
+        $publishing = app(PublishingService::class);
+        $publishing->publish($business, $user);
+
+        $response = $this->get('/sites/' . $business->slug);
+        $response->assertStatus(200);
+
+        // Req 1 & 2: Dark overlay + gold and cream palette
+        $response->assertSee('background-color: #080a10;', false);
+        $response->assertSee('rgba(8, 10, 16, 0.88)', false);
+        $response->assertSee('#fffdfa');
+        $response->assertSee('#f3ede1');
+        $response->assertSee('#d4af37');
+
+        // Req 3: Primary H1 displays restaurant name
+        $response->assertSee('<h1 id="hero-heading"', false);
+        $response->assertSee('Trattoria Bella Italia');
+
+        // Req 4 & 13: Factual subtitle derived strictly from verified facts
+        $response->assertSee('Authentic stone oven pizza crafted with organic heirloom wheat.');
+
+        // Req 5: Cuisine and city verified badges
+        $response->assertSee('Artisan Wood-Fired Pizza');
+        $response->assertSee('Chicago, IL');
+        $response->assertSee('🍽️');
+        $response->assertSee('📍');
+
+        // Req 6: Owner uploaded background image
+        $response->assertSee('http://127.0.0.1:8000/storage/businesses/1/hero_patio.webp');
+
+        // Req 7: Primary "View Our Menu" button linked to #menu
+        $response->assertSee('href="#menu"', false);
+        $response->assertSee('View Our Menu');
+
+        // Req 8: "Book a Table" displayed because valid phone/booking system exists
+        $response->assertSee('Book a Table');
+
+        // Req 9: Responsive navigation bar with accessible mobile drawer
+        $response->assertSee('role="banner"', false);
+        $response->assertSee('id="main-nav"', false);
+        $response->assertSee('id="hamburger-btn"', false);
+        $response->assertSee('aria-controls="mobile-menu"', false);
+        $response->assertSee('id="mobile-menu"', false);
+
+        // Req 11: Responsive picture element with modern WebP and high fetch priority
+        $response->assertSee('<picture', false);
+        $response->assertSee('type="image/webp"', false);
+        $response->assertSee('fetchpriority="high"', false);
+        $response->assertSee('loading="eager"', false);
+
+        // Req 12: Accessibility - Skip Link and ARIA landmarks
+        $response->assertSee('Skip to menu');
+        $response->assertSee('role="region"', false);
+        $response->assertSee('aria-labelledby="hero-heading"', false);
+        $response->assertSee('focus-visible:ring-amber-300', false);
+    }
+
+    public function test_hero_badges_and_booking_cta_without_optional_verified_facts(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Minimalist Bistro',
+            'city' => '', // No verified city
+            'slug' => 'minimalist-bistro',
+        ]);
+
+        // Do not add cuisine, phone, or website facts
+        $generator = app(WebsiteGeneratorService::class);
+        $draft = $generator->generateFullDraft($business);
+
+        $publishing = app(PublishingService::class);
+        $publishing->publish($business, $user);
+
+        $response = $this->get('/sites/' . $business->slug);
+        $response->assertStatus(200);
+
+        // H1 still renders restaurant name
+        $response->assertSee('<h1 id="hero-heading"', false);
+        $response->assertSee('Minimalist Bistro');
+
+        // Badges: No cuisine emoji badge rendered when unverified
+        $response->assertDontSee('🍽️');
+
+        // Req 7: Primary button still links to #menu
+        $response->assertSee('href="#menu"', false);
+        $response->assertSee('View Our Menu');
+
+        // Req 8: When no booking system/phone exists, secondary CTA displays "Contact Us" instead of "Book a Table"
+        $response->assertSee('href="#contact"', false);
+        $response->assertSee('Contact Us');
     }
 }

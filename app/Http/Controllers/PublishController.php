@@ -49,9 +49,10 @@ class PublishController extends Controller
         $businessData = $snapshot['business'] ?? [];
         $sections = $snapshot['sections'] ?? [];
         $theme = $snapshot['theme_config'] ?? [];
+        $verifiedFacts = $snapshot['verified_facts'] ?? [];
         $publishedAt = $published->published_at;
         $isPreview = false;
 
-        return view('public.site', compact('published', 'businessData', 'sections', 'theme', 'publishedAt', 'isPreview'));
+        return view('public.site', compact('published', 'businessData', 'sections', 'theme', 'verifiedFacts', 'publishedAt', 'isPreview'));
     }
 }

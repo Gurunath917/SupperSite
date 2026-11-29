@@ -244,20 +244,24 @@ class WebsiteGeneratorService
 You are an expert website copywriter and designer for local restaurants and businesses.
 GOLDEN RULE: NEVER INVENT FACTS.
 You are given a JSON object of VERIFIED FACTS confirmed by the business owner.
-Do NOT invent phone numbers, street addresses, opening hours, or email addresses that are not present.
+Do NOT invent phone numbers, street addresses, opening hours, awards, ratings, or history that are not present.
 If a field is missing, use empty strings or sensible generic descriptions (e.g. "Contact us for hours"), NEVER fabricate specific data.
 Generate engaging, polished, professional website copy structured into JSON sections.
 
 Schema required:
 {
   "hero": {
-    "badge": string,
     "headline": string,
     "subheadline": string,
-    "cta_primary_text": string,
-    "cta_primary_link": string,
+    "cuisine_badge": string|null,
+    "city_badge": string|null,
+    "badge": string|null,
+    "cta_primary_text": "View Our Menu",
+    "cta_primary_link": "#menu",
     "cta_secondary_text": string,
     "cta_secondary_link": string,
+    "booking_url": string|null,
+    "background_image": string|null,
     "hero_image": string|null
   },
   "about": {
@@ -342,8 +346,25 @@ PROMPT;
      */
     public function generateDeterministic(Business $business, array $verified): array
     {
-        $cuisine = $verified['cuisine'] ?: 'Restaurant & Culinary Experience';
-        $tagline = $verified['tagline'] ?: "Fresh, authentic flavors crafted with passion in {$business->city}.";
+        $cuisine = !empty($verified['cuisine']) ? $verified['cuisine'] : null;
+        $city = !empty($business->city) ? $business->city : null;
+
+        // Factual subtitle strictly derived from verified facts
+        if (!empty($verified['tagline'])) {
+            $tagline = $verified['tagline'];
+        } elseif (!empty($verified['about'])) {
+            $firstSentence = strtok($verified['about'], ".\n\r");
+            $tagline = !empty($firstSentence) ? trim($firstSentence) . '.' : \Illuminate\Support\Str::limit($verified['about'], 130);
+        } elseif ($cuisine && $city) {
+            $tagline = "Authentic {$cuisine} served with dedication in {$city}.";
+        } elseif ($city) {
+            $tagline = "Dedicated to culinary excellence and warm hospitality in {$city}.";
+        } elseif ($cuisine) {
+            $tagline = "Authentic {$cuisine} crafted with pride and fresh ingredients.";
+        } else {
+            $tagline = "Dedicated to culinary craftsmanship and warm hospitality.";
+        }
+
         $aboutText = $verified['about'] ?: "Welcome to {$business->name}, where quality ingredients and culinary passion come together in the heart of {$business->city}. We are dedicated to providing our guests with an unforgettable dining experience.";
 
         // Menu items categorization
@@ -414,15 +435,24 @@ PROMPT;
             unset($cat, $dish);
         }
 
+        $bookingUrl = !empty($verified['website']) ? $verified['website'] : null;
+        $hasBookingSystem = !empty($bookingUrl) || !empty($verified['phone']);
+        $secondaryCtaText = $hasBookingSystem ? 'Book a Table' : 'Contact Us';
+        $secondaryCtaLink = $hasBookingSystem ? ($bookingUrl ?: '#reservation') : '#contact';
+
         return [
             'hero' => [
-                'badge' => $cuisine . ' · ' . $business->city,
                 'headline' => $business->name,
                 'subheadline' => $tagline,
+                'cuisine_badge' => $cuisine,
+                'city_badge' => $city,
+                'badge' => ($cuisine && $city) ? ($cuisine . ' · ' . $city) : ($cuisine ?: $city),
                 'cta_primary_text' => 'View Our Menu',
                 'cta_primary_link' => '#menu',
-                'cta_secondary_text' => 'Hours & Location',
-                'cta_secondary_link' => '#hours',
+                'cta_secondary_text' => $secondaryCtaText,
+                'cta_secondary_link' => $secondaryCtaLink,
+                'booking_url' => $bookingUrl,
+                'has_booking_system' => $hasBookingSystem,
                 'background_image' => $heroImage,
                 'hero_image' => $heroImage,
             ],
