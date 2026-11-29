@@ -30,8 +30,9 @@ class FactController extends Controller
         $proposedFacts = $business->proposedFacts()->with('source')->latest()->get();
         $rejectedFacts = $business->facts()->where('status', Fact::STATUS_REJECTED)->with('source')->latest()->get();
         $openConflicts = $business->openConflicts()->get();
+        $galleryImages = $business->galleryImages()->get();
 
-        return view('facts.index', compact('business', 'confirmedFacts', 'proposedFacts', 'rejectedFacts', 'openConflicts'));
+        return view('facts.index', compact('business', 'confirmedFacts', 'proposedFacts', 'rejectedFacts', 'openConflicts', 'galleryImages'));
     }
 
     public function extractAll(Business $business)

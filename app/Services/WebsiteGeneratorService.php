@@ -103,7 +103,8 @@ class WebsiteGeneratorService
             $sections = $this->generateDeterministic($business, $verified);
         }
 
-        $sections = $this->attachGalleryImagesToMenu($sections, $verified['gallery_images'] ?? []);
+        // Auto-integrate uploaded gallery photos across Hero background, Gallery, and Menu
+        $sections = $this->integrateUploadedPhotos($sections, $verified['gallery_images'] ?? [], $business);
 
         // Determine best theme matching category or keep current theme
         $latestDraft = $business->drafts()->first();
@@ -164,6 +165,40 @@ class WebsiteGeneratorService
         $draft->save();
 
         return $draft;
+    }
+
+    /**
+     * Seamlessly integrate uploaded pipeline photos across Hero background, Gallery, and Menu items.
+     */
+    public function integrateUploadedPhotos(array $sections, array $galleryImages, Business $business): array
+    {
+        if (empty($galleryImages)) {
+            return $sections;
+        }
+
+        // 1. Ensure Gallery section always contains all uploaded photos
+        $formattedGallery = [];
+        foreach ($galleryImages as $img) {
+            $formattedGallery[] = [
+                'url' => $img['url'],
+                'caption' => $img['title'] ?: $business->name,
+            ];
+        }
+        $sections['gallery']['images'] = $formattedGallery;
+
+        // 2. Ensure Hero background has a photo if none is explicitly chosen
+        $firstPhoto = $galleryImages[0]['url'];
+        if (empty($sections['hero']['background_image'])) {
+            $sections['hero']['background_image'] = $firstPhoto;
+        }
+        if (empty($sections['hero']['hero_image'])) {
+            $sections['hero']['hero_image'] = $firstPhoto;
+        }
+
+        // 3. Attach gallery photos to dishes in Menu section
+        $sections = $this->attachGalleryImagesToMenu($sections, $galleryImages);
+
+        return $sections;
     }
 
     /**
@@ -388,6 +423,7 @@ PROMPT;
                 'cta_primary_link' => '#menu',
                 'cta_secondary_text' => 'Hours & Location',
                 'cta_secondary_link' => '#hours',
+                'background_image' => $heroImage,
                 'hero_image' => $heroImage,
             ],
             'about' => [

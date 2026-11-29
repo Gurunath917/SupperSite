@@ -228,4 +228,30 @@ class ThemeAndDynamicSiteTest extends TestCase
         $response->assertSee('WOOD-FIRED PIZZA & HANDMADE PASTA');
         $response->assertDontSee('&AMP;');
     }
+
+    public function test_pipeline_image_upload_automatically_populates_hero_and_gallery_in_draft(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Trattoria Bella Italia',
+            'city' => 'Chicago, IL',
+            'slug' => 'trattoria-bella-italia',
+        ]);
+
+        $generator = app(WebsiteGeneratorService::class);
+        $draft = $generator->generateFullDraft($business);
+
+        $fakeImage = \Illuminate\Http\UploadedFile::fake()->image('dining_room.jpg', 600, 400);
+
+        $response = $this->actingAs($user)->post(route('sources.upload', $business), [
+            'file' => $fakeImage,
+        ]);
+        $response->assertRedirect();
+
+        $draft->refresh();
+        $this->assertNotEmpty($draft->sections['hero']['background_image']);
+        $this->assertCount(1, $draft->sections['gallery']['images']);
+        $this->assertEquals($draft->sections['hero']['background_image'], $draft->sections['gallery']['images'][0]['url']);
+    }
 }

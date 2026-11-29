@@ -59,6 +59,11 @@ class Source extends Model
         return null;
     }
 
+    public function getPublicUrlAttribute(): ?string
+    {
+        return $this->storage_url;
+    }
+
     public function isImage(): bool
     {
         return $this->type === self::TYPE_IMAGE || (

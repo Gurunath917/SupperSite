@@ -192,6 +192,38 @@
                 </div>
             </div>
 
+            <!-- Verified Media & Photos Pool -->
+            @if (!empty($galleryImages) && $galleryImages->isNotEmpty())
+                <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900 font-serif-display">Verified Photos ({{ $galleryImages->count() }})</h2>
+                            <p class="text-xs text-slate-500">Auto-stored in Hero, Gallery & Menu</p>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">
+                            ✓ Ready
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        @foreach ($galleryImages as $gImg)
+                            <div class="rounded-xl border border-purple-100 bg-purple-50/20 p-2 space-y-1.5 shadow-2xs">
+                                <div class="w-full h-20 rounded-lg overflow-hidden bg-slate-100 relative">
+                                    <img src="{{ $gImg->public_url ?: $gImg->storage_url }}" alt="{{ $gImg->title }}" class="w-full h-full object-cover">
+                                </div>
+                                <div class="text-[11px] font-medium text-slate-800 truncate" title="{{ $gImg->title }}">
+                                    {{ $gImg->title ?: 'Uploaded Photo' }}
+                                </div>
+                                <div class="text-[9px] text-emerald-700 font-bold flex items-center space-x-1">
+                                    <span>✓</span>
+                                    <span>Hero & Gallery Ready</span>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <!-- Manual Fact Addition Form -->
             <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
                 <div>

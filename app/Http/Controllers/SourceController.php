@@ -89,8 +89,54 @@ class SourceController extends Controller
             $this->conflictService->detectConflicts($business);
         }
 
+        // Auto-sync uploaded photo into active website draft if one exists
+        if ($source->isImage() && $source->file_path) {
+            $this->syncImageToDraft($business, $source);
+        }
+
         $typeLabel = $source->isImage() ? 'Photo / Image' : 'Document';
-        return back()->with('success', "{$typeLabel} '{$source->title}' uploaded, persisted to MySQL & storage, and processed!");
+        return back()->with('success', "{$typeLabel} '{$source->title}' uploaded, stored in website gallery, and synced!");
+    }
+
+    protected function syncImageToDraft(Business $business, Source $source): void
+    {
+        $draft = $business->latestDraft;
+        if (!$draft || empty($draft->sections)) {
+            return;
+        }
+
+        $sections = $draft->sections;
+        $imgUrl = $source->public_url ?: $source->storage_url;
+
+        // 1. Add to Gallery if not already present
+        $galleryImages = $sections['gallery']['images'] ?? [];
+        $existingUrls = array_column($galleryImages, 'url');
+        if (!in_array($imgUrl, $existingUrls)) {
+            $galleryImages[] = [
+                'url' => $imgUrl,
+                'caption' => $source->title ?: $business->name,
+            ];
+            $sections['gallery']['images'] = $galleryImages;
+        }
+
+        // 2. If Hero background is not yet set, set it to this newly uploaded photo
+        if (empty($sections['hero']['background_image'])) {
+            $sections['hero']['background_image'] = $imgUrl;
+        }
+        if (empty($sections['hero']['hero_image'])) {
+            $sections['hero']['hero_image'] = $imgUrl;
+        }
+
+        // 3. Distribute to any dishes lacking an image
+        if (!empty($sections['menu']['categories'])) {
+            $allImages = $business->galleryImages()->get()->map(function ($img) {
+                return ['url' => $img->public_url ?: $img->storage_url];
+            })->toArray();
+            $sections = app(\App\Services\WebsiteGeneratorService::class)->attachGalleryImagesToMenu($sections, $allImages);
+        }
+
+        $draft->sections = $sections;
+        $draft->save();
     }
 
     public function toggleSelection(Request $request, Source $source)
