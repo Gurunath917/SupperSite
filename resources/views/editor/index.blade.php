@@ -15,7 +15,7 @@
             </div>
             <h1 class="text-2xl font-bold text-slate-900 font-serif-display">Website Sections & Copy Generator</h1>
             <p class="text-xs text-slate-500 mt-1">
-                Grounded in <strong>{{ $confirmedFactsCount }} verified facts</strong>. Customize themes, attach dish photos, and edit section JSON.
+                Grounded in <strong>{{ $confirmedFactsCount }} verified facts</strong>. Customize themes, upload background images, attach dish photos, and edit section copy.
             </p>
         </div>
 
@@ -139,12 +139,12 @@
         <div class="space-y-6">
             <div class="flex items-center justify-between text-xs text-slate-500 px-1">
                 <span>Draft Version {{ $draft->version }} · Updated {{ $draft->updated_at->diffForHumans() }}</span>
-                <span>Each section below is exposed as structured JSON for clean, compact customization.</span>
+                <span>Visual controls available below for Hero Background and Menu Dish Photos.</span>
             </div>
 
             @php
                 $sectionMeta = [
-                    'hero' => ['name' => 'Hero Banner', 'icon' => '🌟', 'desc' => 'Main headline, badge, subheadline, and primary call-to-actions.'],
+                    'hero' => ['name' => 'Hero Banner', 'icon' => '🌟', 'desc' => 'Main headline, badge, subheadline, background photo, and primary call-to-actions.'],
                     'about' => ['name' => 'About & Story', 'icon' => '📖', 'desc' => 'Restaurant background, culinary story, and verified highlight bullet points.'],
                     'menu' => ['name' => 'Menu & Offerings', 'icon' => '🍽️', 'desc' => 'Categorized menu items with prices, descriptions, dish photos, and dietary badges.'],
                     'hours_location' => ['name' => 'Hours & Location', 'icon' => '📍', 'desc' => 'Verified operating hours, address, phone number, and directions.'],
@@ -196,71 +196,260 @@
                         </form>
                     </div>
 
-                    @if ($secKey === 'menu')
-                        <!-- Dish Photo Attachment Helper & Image Tray -->
-                        <div class="bg-amber-50/40 p-5 border-b border-amber-100 space-y-3">
-                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    {{-- SPECIAL OPTIMIZATION 1: HERO BACKGROUND IMAGE CONTROLS --}}
+                    @if ($secKey === 'hero')
+                        @php
+                            $currentHeroBg = $secData['background_image'] ?? ($secData['hero_image'] ?? null);
+                        @endphp
+                        <div class="bg-gradient-to-r from-amber-50/60 to-orange-50/40 p-6 border-b border-amber-100 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                                 <div>
-                                    <div class="flex items-center space-x-1.5 text-xs font-bold text-slate-800">
-                                        <span>📷</span>
-                                        <span>Attach Dish Photos to Menu Items</span>
+                                    <div class="flex items-center space-x-2 text-sm font-bold text-slate-900">
+                                        <span>🖼️</span>
+                                        <span>Hero Section Business Background Image</span>
                                     </div>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">
-                                        Click <strong>Copy URL</strong> on any photo below, then set <code class="bg-white px-1 py-0.5 rounded border border-amber-200 text-amber-800">"image": "..."</code> inside the menu JSON dish items.
+                                    <p class="text-xs text-slate-500 mt-0.5">
+                                        Set a restaurant or atmosphere photo to display behind the hero headline with an automatic cinematic dark contrast overlay.
                                     </p>
                                 </div>
-                                <a href="{{ route('businesses.show', $business) }}" class="text-[11px] text-amber-700 font-semibold hover:underline">
-                                    + Upload More Photos in Sources &rarr;
-                                </a>
+                                @if (!empty($currentHeroBg))
+                                    <form action="{{ route('editor.heroBackground', $business) }}" method="POST" class="inline">
+                                        @csrf
+                                        <input type="hidden" name="remove_background" value="1">
+                                        <button type="submit" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100 transition">
+                                            ✕ Remove Background Photo (Use Theme Gradient)
+                                        </button>
+                                    </form>
+                                @endif
                             </div>
 
-                            @if ($galleryImages->isNotEmpty())
-                                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 pt-1">
-                                    @foreach ($galleryImages as $img)
-                                        <div class="bg-white rounded-xl border border-amber-200/80 p-2 space-y-1.5 shadow-2xs group">
-                                            <div class="w-full h-20 rounded-lg overflow-hidden bg-slate-100 relative">
-                                                <img src="{{ $img->public_url }}" alt="{{ $img->title }}" class="w-full h-full object-cover">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start pt-1">
+                                <!-- Current Background Preview -->
+                                <div class="bg-white rounded-2xl border border-amber-200 p-3.5 space-y-2 shadow-2xs">
+                                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-500 block">Current Background</span>
+                                    @if (!empty($currentHeroBg))
+                                        <div class="relative w-full h-36 rounded-xl overflow-hidden bg-slate-900 group">
+                                            <img src="{{ $currentHeroBg }}" alt="Hero Background" class="w-full h-full object-cover">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/60 flex items-center justify-center p-3 text-center">
+                                                <div class="text-white">
+                                                    <div class="text-xs font-bold font-serif-display">{{ $business->name }}</div>
+                                                    <div class="text-[10px] text-amber-300">Photo Active in Hero</div>
+                                                </div>
                                             </div>
-                                            <div class="text-[11px] font-medium text-slate-800 truncate" title="{{ $img->title }}">
-                                                {{ $img->title ?: 'Dish Photo' }}
-                                            </div>
-                                            <button type="button"
-                                                    onclick="copyPhotoUrl('{{ $img->public_url }}', this)"
-                                                    class="w-full py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition flex items-center justify-center space-x-1">
-                                                <span>📋</span>
-                                                <span>Copy URL</span>
+                                        </div>
+                                    @else
+                                        <div class="w-full h-36 rounded-xl border border-dashed border-slate-300 flex flex-col items-center justify-center text-center p-4 bg-slate-50">
+                                            <span class="text-2xl mb-1">🎨</span>
+                                            <span class="text-xs font-semibold text-slate-700">Theme Gradient Active</span>
+                                            <span class="text-[10px] text-slate-400 mt-0.5">Upload or select a photo to display behind your headline</span>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <!-- Direct File Upload -->
+                                <div class="bg-white rounded-2xl border border-amber-200 p-3.5 space-y-3 shadow-2xs">
+                                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-500 block">Upload New Photo</span>
+                                    <form action="{{ route('editor.heroBackground', $business) }}" method="POST" enctype="multipart/form-data" class="space-y-3">
+                                        @csrf
+                                        <p class="text-[11px] text-slate-500">
+                                            Upload a landscape JPG/PNG photo of your dining room, storefront, or kitchen.
+                                        </p>
+                                        <input type="file" name="background_file" accept="image/*" required
+                                               class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200 cursor-pointer">
+                                        <button type="submit" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm transition">
+                                            Upload & Apply to Hero &rarr;
+                                        </button>
+                                    </form>
+                                </div>
+
+                                <!-- Pick from Existing Gallery Images -->
+                                <div class="bg-white rounded-2xl border border-amber-200 p-3.5 space-y-2 shadow-2xs">
+                                    <span class="text-[11px] uppercase tracking-wider font-bold text-slate-500 block">Select from Gallery</span>
+                                    @if ($galleryImages->isNotEmpty())
+                                        <div class="grid grid-cols-3 gap-2 max-h-36 overflow-y-auto pr-1">
+                                            @foreach ($galleryImages as $gImg)
+                                                <form action="{{ route('editor.heroBackground', $business) }}" method="POST" class="inline">
+                                                    @csrf
+                                                    <input type="hidden" name="background_url" value="{{ $gImg->public_url }}">
+                                                    <button type="submit" title="Apply '{{ $gImg->title }}' as hero background"
+                                                            class="w-full aspect-square rounded-lg overflow-hidden border border-slate-200 hover:border-amber-500 hover:ring-2 hover:ring-amber-400 transition block relative group">
+                                                        <img src="{{ $gImg->public_url }}" alt="{{ $gImg->title }}" class="w-full h-full object-cover group-hover:scale-105 transition">
+                                                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-[10px] text-white font-bold">
+                                                            Apply
+                                                        </div>
+                                                    </button>
+                                                </form>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <p class="text-xs text-slate-400 py-6 text-center">
+                                            No photos uploaded yet. Upload a photo on the left or in <a href="{{ route('businesses.show', $business) }}" class="underline text-amber-700">Sources Hub</a>.
+                                        </p>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- SPECIAL OPTIMIZATION 2: VISUAL INTERACTIVE DISH PHOTO MANAGER --}}
+                    @if ($secKey === 'menu')
+                        <div class="bg-gradient-to-r from-amber-50/70 to-orange-50/40 p-6 border-b border-amber-100 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center space-x-2 text-sm font-bold text-slate-900">
+                                        <span>🍽️</span>
+                                        <span>Visual Dish Photo Manager</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-0.5">
+                                        Easily attach or upload a photo for each food item. Visitors can tap dish photos on the website to open a full-resolution lightbox.
+                                    </p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    @if ($galleryImages->isNotEmpty())
+                                        <form action="{{ route('editor.autoAssignDishPhotos', $business) }}" method="POST" class="inline">
+                                            @csrf
+                                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-2xs flex items-center space-x-1">
+                                                <span>⚡</span>
+                                                <span>Auto-Assign Photos to All Dishes</span>
                                             </button>
+                                        </form>
+                                    @endif
+                                    <a href="{{ route('businesses.show', $business) }}" class="text-xs text-amber-700 font-semibold hover:underline">
+                                        + Upload More Photos &rarr;
+                                    </a>
+                                </div>
+                            </div>
+
+                            @if (!empty($secData['categories']) && is_array($secData['categories']))
+                                <div class="space-y-6">
+                                    @foreach ($secData['categories'] as $catIdx => $cat)
+                                        <div class="bg-white rounded-2xl border border-amber-200/80 p-4 space-y-3 shadow-2xs">
+                                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                                <h4 class="font-bold text-xs uppercase tracking-wider text-amber-900 font-serif-display">
+                                                    {{ $cat['category_name'] ?? 'Category ' . ($catIdx + 1) }}
+                                                </h4>
+                                                <span class="text-[11px] text-slate-400">
+                                                    {{ count($cat['items'] ?? []) }} items
+                                                </span>
+                                            </div>
+
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                                @foreach ($cat['items'] ?? [] as $dishIdx => $dish)
+                                                    @php
+                                                        $dishImg = $dish['image'] ?? null;
+                                                    @endphp
+                                                    <div class="rounded-xl border border-slate-200 p-3 bg-slate-50/50 hover:bg-white hover:border-amber-300 transition flex items-start gap-3">
+                                                        <!-- Dish Photo Thumbnail -->
+                                                        <div class="w-16 h-16 rounded-lg overflow-hidden shrink-0 bg-slate-200 border border-slate-300 relative group">
+                                                            @if (!empty($dishImg))
+                                                                <img src="{{ $dishImg }}" alt="{{ $dish['name'] ?? '' }}" class="w-full h-full object-cover">
+                                                                <form action="{{ route('editor.dishPhoto', $business) }}" method="POST" class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition flex items-center justify-center">
+                                                                    @csrf
+                                                                    <input type="hidden" name="category_idx" value="{{ $catIdx }}">
+                                                                    <input type="hidden" name="dish_idx" value="{{ $dishIdx }}">
+                                                                    <input type="hidden" name="remove" value="1">
+                                                                    <button type="submit" title="Remove photo" class="text-rose-300 hover:text-white text-xs font-bold">
+                                                                        ✕ Remove
+                                                                    </button>
+                                                                </form>
+                                                            @else
+                                                                <div class="w-full h-full flex flex-col items-center justify-center text-slate-400 text-xs text-center p-1">
+                                                                    <span>📷</span>
+                                                                    <span class="text-[9px]">No photo</span>
+                                                                </div>
+                                                            @endif
+                                                        </div>
+
+                                                        <!-- Dish Info & Instant Actions -->
+                                                        <div class="flex-1 min-w-0 space-y-1.5">
+                                                            <div class="flex items-start justify-between gap-1">
+                                                                <div class="font-bold text-xs text-slate-900 truncate" title="{{ $dish['name'] ?? '' }}">
+                                                                    {{ $dish['name'] ?? 'Untitled Dish' }}
+                                                                </div>
+                                                                @if (!empty($dish['price']))
+                                                                    <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 shrink-0">
+                                                                        {{ $dish['price'] }}
+                                                                    </span>
+                                                                @endif
+                                                            </div>
+
+                                                            @if (!empty($dish['description']))
+                                                                <p class="text-[11px] text-slate-500 line-clamp-1">{{ $dish['description'] }}</p>
+                                                            @endif
+
+                                                            <!-- Photo Assignment Controls -->
+                                                            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                                                <!-- Direct Upload Button -->
+                                                                <form action="{{ route('editor.dishPhoto', $business) }}" method="POST" enctype="multipart/form-data" class="inline">
+                                                                    @csrf
+                                                                    <input type="hidden" name="category_idx" value="{{ $catIdx }}">
+                                                                    <input type="hidden" name="dish_idx" value="{{ $dishIdx }}">
+                                                                    <label class="cursor-pointer inline-flex items-center px-2 py-0.5 text-[10px] font-semibold rounded bg-amber-500 hover:bg-amber-600 text-white transition shadow-2xs">
+                                                                        <span>📷 Upload Photo</span>
+                                                                        <input type="file" name="dish_file" accept="image/*" class="hidden" onchange="this.form.submit()">
+                                                                    </label>
+                                                                </form>
+
+                                                                <!-- Pick from Gallery Dropdown -->
+                                                                @if ($galleryImages->isNotEmpty())
+                                                                    <form action="{{ route('editor.dishPhoto', $business) }}" method="POST" class="inline">
+                                                                        @csrf
+                                                                        <input type="hidden" name="category_idx" value="{{ $catIdx }}">
+                                                                        <input type="hidden" name="dish_idx" value="{{ $dishIdx }}">
+                                                                        <select name="dish_url" onchange="if(this.value) this.form.submit()"
+                                                                                class="text-[10px] py-0.5 px-1.5 rounded border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-amber-500 max-w-[130px] truncate">
+                                                                            <option value="">Gallery photo...</option>
+                                                                            @foreach ($galleryImages as $gImg)
+                                                                                <option value="{{ $gImg->public_url }}" {{ ($dishImg === $gImg->public_url) ? 'selected' : '' }}>
+                                                                                    {{ $gImg->title ?: 'Photo ' . $gImg->id }}
+                                                                                </option>
+                                                                            @endforeach
+                                                                        </select>
+                                                                    </form>
+                                                                @endif
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
                                         </div>
                                     @endforeach
-                                </div>
-                            @else
-                                <div class="p-3 bg-white rounded-xl border border-dashed border-amber-200 text-center text-xs text-slate-500">
-                                    No photos uploaded yet. Upload JPG/PNG files in <a href="{{ route('businesses.show', $business) }}" class="text-amber-700 font-semibold underline">Sources Hub</a> to assign photos to your dishes and gallery!
                                 </div>
                             @endif
                         </div>
                     @endif
 
-                    <!-- JSON Editor Form -->
+                    <!-- Collapsible JSON Editor Form (Advanced) -->
                     <div class="p-6 space-y-3">
-                        <form action="{{ route('editor.updateSection', [$business, $secKey]) }}" method="POST">
-                            @csrf
-                            <div class="space-y-1">
-                                <div class="flex items-center justify-between text-xs text-slate-400">
-                                    <span class="font-mono">JSON Configuration (Editable)</span>
-                                    <span>Validate JSON formatting before saving</span>
-                                </div>
-                                <textarea name="section_json" rows="{{ min(18, max(6, count(explode("\n", json_encode($secData, JSON_PRETTY_PRINT))) + 1)) }}"
-                                          class="w-full font-mono text-xs p-3.5 rounded-xl border border-slate-300 bg-slate-900 text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">{{ json_encode($secData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</textarea>
-                            </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <button type="button" onclick="document.getElementById('raw-json-{{ $secKey }}').classList.toggle('hidden')"
+                                    class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline flex items-center space-x-1">
+                                <span>{ }</span>
+                                <span>View / Edit Raw {{ $meta['name'] }} JSON</span>
+                            </button>
+                            <span class="text-[11px] text-slate-400">Advanced copy & structure editing</span>
+                        </div>
 
-                            <div class="flex items-center justify-between pt-2">
-                                <span class="text-xs text-slate-400">Directly modify text, titles, dish photos, or categories</span>
-                                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shadow-sm">
-                                    💾 Save {{ $meta['name'] }} Changes
-                                </button>
-                            </div>
-                        </form>
+                        <div id="raw-json-{{ $secKey }}" class="{{ in_array($secKey, ['hero', 'menu']) ? 'hidden' : '' }} space-y-3 pt-2">
+                            <form action="{{ route('editor.updateSection', [$business, $secKey]) }}" method="POST">
+                                @csrf
+                                <div class="space-y-1">
+                                    <div class="flex items-center justify-between text-xs text-slate-400">
+                                        <span class="font-mono">JSON Configuration (Editable)</span>
+                                        <span>Validate JSON formatting before saving</span>
+                                    </div>
+                                    <textarea name="section_json" rows="{{ min(18, max(6, count(explode("\n", json_encode($secData, JSON_PRETTY_PRINT))) + 1)) }}"
+                                              class="w-full font-mono text-xs p-3.5 rounded-xl border border-slate-300 bg-slate-900 text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">{{ json_encode($secData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</textarea>
+                                </div>
+
+                                <div class="flex items-center justify-between pt-2">
+                                    <span class="text-xs text-slate-400">Directly modify text, titles, dish photos, or categories</span>
+                                    <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shadow-sm">
+                                        💾 Save {{ $meta['name'] }} JSON Changes
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             @endforeach
@@ -268,22 +457,4 @@
     @endif
 
 </div>
-
-<script>
-function copyPhotoUrl(url, btn) {
-    navigator.clipboard.writeText(url).then(function() {
-        const origText = btn.innerHTML;
-        btn.innerHTML = '<span>✓</span> <span>Copied!</span>';
-        btn.classList.remove('bg-slate-100', 'text-slate-700');
-        btn.classList.add('bg-emerald-600', 'text-white');
-        setTimeout(function() {
-            btn.innerHTML = origText;
-            btn.classList.remove('bg-emerald-600', 'text-white');
-            btn.classList.add('bg-slate-100', 'text-slate-700');
-        }, 1800);
-    }).catch(function(err) {
-        prompt('Copy Image URL:', url);
-    });
-}
-</script>
 @endsection

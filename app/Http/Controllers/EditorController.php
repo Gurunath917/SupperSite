@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Business;
 use App\Models\SiteDraft;
+use App\Services\SourceIngestionService;
 use App\Services\WebsiteGeneratorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,10 +12,12 @@ use Illuminate\Support\Facades\Auth;
 class EditorController extends Controller
 {
     protected WebsiteGeneratorService $generator;
+    protected SourceIngestionService $ingestionService;
 
-    public function __construct(WebsiteGeneratorService $generator)
+    public function __construct(WebsiteGeneratorService $generator, SourceIngestionService $ingestionService)
     {
         $this->generator = $generator;
+        $this->ingestionService = $ingestionService;
     }
 
     public function index(Business $business)
@@ -98,6 +101,118 @@ class EditorController extends Controller
         $this->generator->regenerateSection($draft, $sectionKey, $instructions);
 
         return back()->with('success', "Section '{$sectionKey}' regenerated using verified facts!");
+    }
+
+    public function updateHeroBackground(Request $request, Business $business)
+    {
+        $this->authorizeBusiness($business);
+
+        $draft = $business->latestDraft;
+        if (!$draft) {
+            $draft = $this->generator->generateFullDraft($business);
+        }
+
+        $imgUrl = null;
+
+        if ($request->boolean('remove_background')) {
+            $imgUrl = null;
+        } elseif ($request->hasFile('background_file')) {
+            $request->validate([
+                'background_file' => 'required|file|image|max:12288',
+            ]);
+            $source = $this->ingestionService->handleFileUpload($business, $request->file('background_file'));
+            $imgUrl = $source->public_url;
+        } elseif ($request->filled('background_url')) {
+            $imgUrl = $request->input('background_url');
+        } else {
+            return back()->with('error', 'Please choose or upload an image file.');
+        }
+
+        $sections = $draft->sections ?? [];
+        $sections['hero']['background_image'] = $imgUrl;
+        $sections['hero']['hero_image'] = $imgUrl;
+        $draft->sections = $sections;
+        $draft->save();
+
+        $msg = $imgUrl
+            ? 'Hero background image updated successfully!'
+            : 'Hero background image removed. Using color theme gradient.';
+
+        return back()->with('success', $msg);
+    }
+
+    public function updateDishPhoto(Request $request, Business $business)
+    {
+        $this->authorizeBusiness($business);
+
+        $draft = $business->latestDraft;
+        if (!$draft) {
+            $draft = $this->generator->generateFullDraft($business);
+        }
+
+        $request->validate([
+            'category_idx' => 'required|integer',
+            'dish_idx' => 'required|integer',
+            'dish_file' => 'nullable|file|image|max:12288',
+            'dish_url' => 'nullable|string',
+            'remove' => 'nullable|boolean',
+        ]);
+
+        $catIdx = $request->integer('category_idx');
+        $dishIdx = $request->integer('dish_idx');
+        $sections = $draft->sections ?? [];
+
+        if (!isset($sections['menu']['categories'][$catIdx]['items'][$dishIdx])) {
+            return back()->with('error', 'Selected dish item could not be found.');
+        }
+
+        $dishName = $sections['menu']['categories'][$catIdx]['items'][$dishIdx]['name'] ?? 'Dish';
+
+        if ($request->boolean('remove')) {
+            $sections['menu']['categories'][$catIdx]['items'][$dishIdx]['image'] = null;
+            $draft->sections = $sections;
+            $draft->save();
+            return back()->with('success', "Photo removed for '{$dishName}'.");
+        }
+
+        $imgUrl = null;
+        if ($request->hasFile('dish_file')) {
+            $source = $this->ingestionService->handleFileUpload($business, $request->file('dish_file'));
+            $imgUrl = $source->public_url;
+        } elseif ($request->filled('dish_url')) {
+            $imgUrl = $request->input('dish_url');
+        } else {
+            return back()->with('error', 'Please choose or upload a dish photo.');
+        }
+
+        $sections['menu']['categories'][$catIdx]['items'][$dishIdx]['image'] = $imgUrl;
+        $draft->sections = $sections;
+        $draft->save();
+
+        return back()->with('success', "Photo successfully updated for '{$dishName}'!");
+    }
+
+    public function autoAssignDishPhotos(Business $business)
+    {
+        $this->authorizeBusiness($business);
+
+        $draft = $business->latestDraft;
+        if (!$draft) {
+            $draft = $this->generator->generateFullDraft($business);
+        }
+
+        $galleryImages = $business->galleryImages()->get()->map(function ($img) {
+            return ['url' => $img->public_url];
+        })->toArray();
+
+        if (empty($galleryImages)) {
+            return back()->with('info', 'No photos found in sources. Upload food photos in Sources Hub first!');
+        }
+
+        $draft->sections = $this->generator->attachGalleryImagesToMenu($draft->sections, $galleryImages);
+        $draft->save();
+
+        return back()->with('success', 'Uploaded photos automatically assigned to menu items!');
     }
 
     public function preview(Business $business)

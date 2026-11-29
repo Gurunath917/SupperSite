@@ -33,7 +33,7 @@
         $cleanPhone = !empty($hoursLoc['phone']) ? preg_replace('/[^0-9+]/', '', $hoursLoc['phone']) : '';
     @endphp
 
-    <title>{{ e($bizName) }} · {{ e($bizCity) }} | Official Website</title>
+    <title>{{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }} · {{ html_entity_decode($bizCity, ENT_QUOTES | ENT_HTML5, 'UTF-8') }} | Official Website</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -136,7 +136,7 @@
             <a href="#hero" class="flex flex-col group">
                 <div class="flex items-center space-x-2.5">
                     <span class="font-serif-title text-2xl font-bold tracking-tight group-hover:opacity-90 transition {{ $isDark ? 'text-white' : 'text-slate-900' }}">
-                        {{ e($bizName) }}
+                        {{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                     </span>
                     <!-- Dynamic Live Status Pill -->
                     <span id="live-status-pill" class="hidden sm:inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 shadow-2xs">
@@ -145,7 +145,7 @@
                     </span>
                 </div>
                 <span class="text-[11px] uppercase tracking-widest font-semibold" style="color: var(--theme-primary)">
-                    {{ e($bizCity) }}
+                    {{ html_entity_decode($bizCity, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </span>
             </a>
 
@@ -221,21 +221,37 @@
     </header>
 
     <!-- Hero Section -->
+    @php
+        $heroBg = $hero['background_image'] ?? ($hero['hero_image'] ?? null);
+    @endphp
     <section id="hero" class="relative overflow-hidden text-white py-24 md:py-36" style="background: linear-gradient(180deg, var(--theme-dark-sec) 0%, #050505 100%)">
+        @if (!empty($heroBg))
+            <!-- Cinematic Business Background Image with Dark Vignette Overlay -->
+            <div class="absolute inset-0 z-0 overflow-hidden">
+                <img src="{{ e($heroBg) }}" alt="{{ html_entity_decode($bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}"
+                     class="w-full h-full object-cover scale-105 transform filter brightness-90">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/75"></div>
+                <div class="absolute inset-0 bg-radial-gradient from-transparent via-black/30 to-black/85"></div>
+            </div>
+        @else
+            <!-- Ambient decorative radial gradient fallback -->
+            <div class="absolute inset-0 bg-radial-gradient from-transparent via-black/40 to-black/80 pointer-events-none"></div>
+        @endif
+
         <div class="max-w-4xl mx-auto px-4 text-center space-y-6 relative z-10">
             @if (!empty($hero['badge']))
                 <div class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest border shadow-sm backdrop-blur-xs"
                      style="background-color: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); color: var(--theme-accent)">
-                    {{ e($hero['badge']) }}
+                    {{ html_entity_decode($hero['badge'], ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </div>
             @endif
 
-            <h1 class="font-serif-title text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-tight">
-                {{ e($hero['headline'] ?? $bizName) }}
+            <h1 class="font-serif-title text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight text-white leading-tight drop-shadow-sm">
+                {{ html_entity_decode($hero['headline'] ?? $bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
             </h1>
 
-            <p class="text-lg md:text-2xl text-slate-200/90 font-light max-w-2xl mx-auto leading-relaxed">
-                {{ e($hero['subheadline'] ?? '') }}
+            <p class="text-lg md:text-2xl text-slate-200/90 font-light max-w-2xl mx-auto leading-relaxed drop-shadow-xs">
+                {{ html_entity_decode($hero['subheadline'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
             </p>
 
             <div class="flex flex-wrap justify-center gap-4 pt-4">
@@ -245,14 +261,11 @@
                     {{ e($hero['cta_primary_text'] ?? 'View Our Menu') }}
                 </a>
                 <button type="button" onclick="openReservationModal()"
-                        class="px-8 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition backdrop-blur-sm">
+                        class="px-8 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition backdrop-blur-sm shadow-md">
                     Book a Table &rarr;
                 </button>
             </div>
         </div>
-
-        <!-- Ambient decorative radial gradient -->
-        <div class="absolute inset-0 bg-radial-gradient from-transparent via-black/40 to-black/80 pointer-events-none"></div>
     </section>
 
     <!-- About Section -->

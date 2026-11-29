@@ -31,7 +31,8 @@ class ThemeAndDynamicSiteTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Curated Color');
         $response->assertSee('Warm Tuscan');
-        $response->assertSee('Attach Dish Photos to Menu Items');
+        $response->assertSee('Visual Dish Photo Manager');
+        $response->assertSee('Hero Section Business Background Image');
     }
 
     public function test_owner_can_switch_color_theme(): void
@@ -125,5 +126,106 @@ class ThemeAndDynamicSiteTest extends TestCase
         $response->assertSee('Open Now');
         $response->assertSee('Reserve Table');
         $response->assertSee('cat-pill');
+    }
+
+    public function test_owner_can_set_and_remove_hero_background_image(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Trattoria Bella Italia',
+            'city' => 'Chicago, IL',
+            'slug' => 'trattoria-bella-italia',
+        ]);
+
+        $generator = app(WebsiteGeneratorService::class);
+        $draft = $generator->generateFullDraft($business);
+
+        // Set background from URL
+        $testImgUrl = 'http://127.0.0.1:8000/storage/businesses/1/test_bg.jpg';
+        $res = $this->actingAs($user)->post(route('editor.heroBackground', $business), [
+            'background_url' => $testImgUrl,
+        ]);
+        $res->assertRedirect();
+        $res->assertSessionHas('success');
+
+        $draft->refresh();
+        $this->assertEquals($testImgUrl, $draft->sections['hero']['background_image']);
+
+        // Remove background
+        $resRemove = $this->actingAs($user)->post(route('editor.heroBackground', $business), [
+            'remove_background' => '1',
+        ]);
+        $resRemove->assertRedirect();
+        $draft->refresh();
+        $this->assertNull($draft->sections['hero']['background_image']);
+    }
+
+    public function test_owner_can_attach_and_remove_dish_photo(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Trattoria Bella Italia',
+            'city' => 'Chicago, IL',
+            'slug' => 'trattoria-bella-italia',
+        ]);
+
+        $generator = app(WebsiteGeneratorService::class);
+        $draft = $generator->generateFullDraft($business);
+
+        $testDishImg = 'http://127.0.0.1:8000/storage/businesses/1/dish_pasta.jpg';
+
+        // Attach dish photo
+        $res = $this->actingAs($user)->post(route('editor.dishPhoto', $business), [
+            'category_idx' => 0,
+            'dish_idx' => 0,
+            'dish_url' => $testDishImg,
+        ]);
+        $res->assertRedirect();
+        $res->assertSessionHas('success');
+
+        $draft->refresh();
+        $this->assertEquals($testDishImg, $draft->sections['menu']['categories'][0]['items'][0]['image']);
+
+        // Remove dish photo
+        $resRemove = $this->actingAs($user)->post(route('editor.dishPhoto', $business), [
+            'category_idx' => 0,
+            'dish_idx' => 0,
+            'remove' => '1',
+        ]);
+        $resRemove->assertRedirect();
+
+        $draft->refresh();
+        $this->assertNull($draft->sections['menu']['categories'][0]['items'][0]['image']);
+    }
+
+    public function test_hero_renders_background_photo_and_decodes_badge_entities(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Trattoria Bella Italia',
+            'city' => 'Chicago, IL',
+            'slug' => 'trattoria-bella-italia',
+        ]);
+
+        $generator = app(WebsiteGeneratorService::class);
+        $draft = $generator->generateFullDraft($business);
+
+        $sections = $draft->sections;
+        $sections['hero']['background_image'] = 'http://127.0.0.1:8000/storage/hero_dining.jpg';
+        $sections['hero']['badge'] = 'WOOD-FIRED PIZZA &amp; HANDMADE PASTA - CHICAGO, IL';
+        $draft->sections = $sections;
+        $draft->save();
+
+        $publishing = app(PublishingService::class);
+        $publishing->publish($business, $user);
+
+        $response = $this->get('/sites/' . $business->slug);
+        $response->assertStatus(200);
+        $response->assertSee('hero_dining.jpg');
+        $response->assertSee('WOOD-FIRED PIZZA & HANDMADE PASTA');
+        $response->assertDontSee('&AMP;');
     }
 }

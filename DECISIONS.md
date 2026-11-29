@@ -70,7 +70,9 @@ To deliver instantly appealing, hospitality-grade websites that match different 
 ---
 
 ### 1.9 Dish Photo Attachments & Interactive Restaurant Experience
-- **Dish Photo Association:** Uploaded photos in Laravel public storage are automatically linked to menu items during generation and can be customized with 1-click URL copying in the Section Editor.
+- **Visual Dish Photo Manager:** Instead of requiring manual edits to JSON, the Section Editor provides an intuitive visual UI where owners can directly upload a photo per dish item or pick from uploaded gallery assets with 1 click.
+- **Hero Background Image Control:** Owners can upload or assign a business photo as the Hero background. The template layers a high-contrast cinematic dark gradient overlay ensuring headlines, badges, and CTAs remain 100% readable while providing a rich, atmospheric visual identity.
+- **Automatic HTML Entity Decoding:** Text nodes such as badges and headlines are decoded prior to rendering so symbols like `&` never suffer from double-escaping artifacts (e.g. `&AMP;`).
 - **Interactive Menu Suite:** Live category navigation tabs (`All Items`, `Starters`, `Mains`, etc.), instant client-side menu search, and interactive photo zoom lightboxes for dishes and gallery images.
 - **Real-Time Open/Closed Status:** Client-side status calculator showing live `🟢 Open Now` or `🔴 Closed Now · Opens 11:30 AM` badges based on verified operating hours.
 - **Interactive Reservation Suite:** Dynamic reservation modal with date/time pickers, party size, seating preferences, and one-click WhatsApp/phone direct booking.
