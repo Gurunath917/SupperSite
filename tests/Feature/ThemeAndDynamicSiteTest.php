@@ -14,6 +14,26 @@ class ThemeAndDynamicSiteTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_editor_page_loads_successfully_for_owner(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Trattoria Bella Italia',
+            'city' => 'Chicago, IL',
+            'slug' => 'trattoria-bella-italia',
+        ]);
+
+        $generator = app(WebsiteGeneratorService::class);
+        $generator->generateFullDraft($business);
+
+        $response = $this->actingAs($user)->get(route('editor.index', $business));
+        $response->assertStatus(200);
+        $response->assertSee('Curated Color');
+        $response->assertSee('Warm Tuscan');
+        $response->assertSee('Attach Dish Photos to Menu Items');
+    }
+
     public function test_owner_can_switch_color_theme(): void
     {
         $user = User::factory()->create();

@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/businesses/create', [BusinessController::class, 'create'])->name('businesses.create');
     Route::post('/businesses', [BusinessController::class, 'store'])->name('businesses.store');
     Route::get('/businesses/{business}', [BusinessController::class, 'show'])->name('businesses.show');
+    Route::get('/businesses/{business}/sources', [BusinessController::class, 'show'])->name('sources.index');
     Route::delete('/businesses/{business}', [BusinessController::class, 'destroy'])->name('businesses.destroy');
 
     // Source Ingestion

@@ -209,7 +209,7 @@
                                         Click <strong>Copy URL</strong> on any photo below, then set <code class="bg-white px-1 py-0.5 rounded border border-amber-200 text-amber-800">"image": "..."</code> inside the menu JSON dish items.
                                     </p>
                                 </div>
-                                <a href="{{ route('sources.index', $business) }}" class="text-[11px] text-amber-700 font-semibold hover:underline">
+                                <a href="{{ route('businesses.show', $business) }}" class="text-[11px] text-amber-700 font-semibold hover:underline">
                                     + Upload More Photos in Sources &rarr;
                                 </a>
                             </div>
@@ -235,7 +235,7 @@
                                 </div>
                             @else
                                 <div class="p-3 bg-white rounded-xl border border-dashed border-amber-200 text-center text-xs text-slate-500">
-                                    No photos uploaded yet. Upload JPG/PNG files in <a href="{{ route('sources.index', $business) }}" class="text-amber-700 font-semibold underline">Sources Hub</a> to assign photos to your dishes and gallery!
+                                    No photos uploaded yet. Upload JPG/PNG files in <a href="{{ route('businesses.show', $business) }}" class="text-amber-700 font-semibold underline">Sources Hub</a> to assign photos to your dishes and gallery!
                                 </div>
                             @endif
                         </div>
