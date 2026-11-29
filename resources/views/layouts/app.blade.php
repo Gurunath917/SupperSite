@@ -38,44 +38,81 @@
 <body class="flex flex-col min-h-full text-slate-800 antialiased selection:bg-amber-200">
 
     <!-- Top Navigation -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 shadow-xs">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand & Tagline -->
             <div class="flex items-center space-x-3">
-                <a href="{{ route('home') }}" class="flex items-center space-x-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-amber-500 flex items-center justify-center text-white shadow-md shadow-amber-500/20">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <a href="{{ route('home') }}" class="group flex items-center space-x-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-xl p-0.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 via-amber-500 to-amber-400 flex items-center justify-center text-white shadow-md shadow-amber-500/25 ring-1 ring-amber-500/20 group-hover:scale-105 transition-transform duration-200">
+                        <svg class="w-5 h-5 drop-shadow-xs" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
                         </svg>
                     </div>
-                    <div>
-                        <span class="font-bold text-xl tracking-tight text-slate-900">SupperSite <span class="text-amber-600">AI</span></span>
-                        <span class="hidden md:inline-block text-xs text-slate-500 font-medium ml-2 border-l border-slate-200 pl-2">From menu to website</span>
+                    <div class="flex items-center">
+                        <span class="font-extrabold text-xl tracking-tight text-slate-900 group-hover:text-slate-800 transition">
+                            SupperSite <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-amber-500 font-black">AI</span>
+                        </span>
+                        <span class="hidden md:inline-flex items-center text-[11px] text-slate-400 font-medium ml-2.5 pl-2.5 border-l border-slate-200 tracking-wide">
+                            From menu to website
+                        </span>
                     </div>
                 </a>
             </div>
 
-            <nav class="flex items-center space-x-4">
+            <!-- Action Navigation -->
+            <nav class="flex items-center space-x-2 sm:space-x-3">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="text-sm font-medium text-slate-700 hover:text-amber-600 transition">
-                        Dashboard
+                    <!-- Dashboard Link with Active State -->
+                    <a href="{{ route('dashboard') }}"
+                       class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition {{ request()->routeIs('dashboard*') ? 'text-amber-800 bg-amber-50/90 shadow-2xs border border-amber-200/60' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70' }}">
+                        <svg class="w-4 h-4 {{ request()->routeIs('dashboard*') ? 'text-amber-600' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                        </svg>
+                        <span>Dashboard</span>
                     </a>
-                    <a href="{{ route('businesses.create') }}" class="inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition">
-                        + New Business
+
+                    <!-- Prominent New Business Primary Button -->
+                    <a href="{{ route('businesses.create') }}"
+                       class="inline-flex items-center space-x-1.5 text-xs font-bold px-3.5 py-2 rounded-xl text-white shadow-sm shadow-amber-500/25 hover:shadow-md hover:shadow-amber-500/35 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                       style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span>+ New Business</span>
                     </a>
-                    <div class="flex items-center pl-4 border-l border-slate-200 space-x-3">
-                        <span class="text-xs text-slate-500 hidden sm:inline">{{ Auth::user()->name }}</span>
+
+                    <!-- User Profile & Sign Out Suite -->
+                    <div class="flex items-center pl-2 sm:pl-3 border-l border-slate-200/90 space-x-2">
+                        <!-- User Avatar & Name -->
+                        <div class="flex items-center space-x-2 px-1.5 py-1 rounded-lg">
+                            <div class="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-100 to-amber-50 border border-amber-200/80 text-amber-800 flex items-center justify-center text-[11px] font-bold shadow-2xs">
+                                {{ strtoupper(substr(Auth::user()->name ?? 'U', 0, 1)) }}
+                            </div>
+                            <span class="text-xs font-semibold text-slate-700 hidden sm:inline max-w-[120px] truncate">
+                                {{ Auth::user()->name }}
+                            </span>
+                        </div>
+
+                        <!-- Sign Out Button -->
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
-                            <button type="submit" class="text-xs font-medium text-slate-500 hover:text-red-600 transition">
-                                Sign Out
+                            <button type="submit"
+                                    class="inline-flex items-center space-x-1 text-xs font-medium text-slate-400 hover:text-rose-600 px-2 py-1.5 rounded-lg hover:bg-rose-50/80 transition"
+                                    title="Sign out of SupperSite AI">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                                </svg>
+                                <span class="hidden md:inline">Sign Out</span>
                             </button>
                         </form>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="text-sm font-medium text-slate-700 hover:text-amber-600 transition">
+                    <a href="{{ route('login') }}" class="text-sm font-semibold text-slate-700 hover:text-amber-600 px-3 py-1.5 transition">
                         Sign In
                     </a>
-                    <a href="{{ route('register') }}" class="inline-flex items-center text-sm font-semibold px-4 py-2 rounded-lg bg-amber-600 text-white hover:bg-amber-700 shadow-sm shadow-amber-600/30 transition">
+                    <a href="{{ route('register') }}"
+                       class="inline-flex items-center text-xs sm:text-sm font-bold px-4 py-2 rounded-xl text-white shadow-sm shadow-amber-500/25 hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+                       style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
                         Get Started
                     </a>
                 @endauth
