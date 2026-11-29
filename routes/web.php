@@ -72,6 +72,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/businesses/{business}/editor/hero-background', [EditorController::class, 'updateHeroBackground'])->name('editor.heroBackground');
     Route::post('/businesses/{business}/editor/dish-photo', [EditorController::class, 'updateDishPhoto'])->name('editor.dishPhoto');
     Route::post('/businesses/{business}/editor/dish-photos/auto', [EditorController::class, 'autoAssignDishPhotos'])->name('editor.autoAssignDishPhotos');
+    Route::post('/businesses/{business}/editor/gallery/add', [EditorController::class, 'addGalleryPhoto'])->name('editor.galleryAdd');
+    Route::post('/businesses/{business}/editor/gallery/delete', [EditorController::class, 'deleteGalleryPhoto'])->name('editor.galleryDelete');
+    Route::post('/businesses/{business}/editor/gallery/update', [EditorController::class, 'updateGalleryPhoto'])->name('editor.galleryUpdate');
     Route::post('/businesses/{business}/editor/section/{key}', [EditorController::class, 'updateSection'])->name('editor.updateSection');
     Route::post('/businesses/{business}/editor/regenerate/{key}', [EditorController::class, 'regenerateSection'])->name('editor.regenerateSection');
     Route::get('/businesses/{business}/preview', [EditorController::class, 'preview'])->name('editor.preview');

@@ -162,10 +162,28 @@ class SourceController extends Controller
 
         $business = $source->business;
         $title = $source->title;
+        $imgUrl = $source->public_url ?: $source->storage_url;
         $source->delete();
 
         // Refresh conflicts
         $this->conflictService->detectConflicts($business);
+
+        // Clean up from draft gallery and hero if present
+        $draft = $business->latestDraft;
+        if ($draft && !empty($draft->sections)) {
+            $sections = $draft->sections;
+            if (!empty($sections['gallery']['images']) && $imgUrl) {
+                $sections['gallery']['images'] = array_values(array_filter($sections['gallery']['images'], function ($item) use ($imgUrl) {
+                    return ($item['url'] ?? '') !== $imgUrl;
+                }));
+            }
+            if (!empty($sections['hero']['background_image']) && $sections['hero']['background_image'] === $imgUrl) {
+                $sections['hero']['background_image'] = null;
+                $sections['hero']['hero_image'] = null;
+            }
+            $draft->sections = $sections;
+            $draft->save();
+        }
 
         return back()->with('info', "Source '{$title}' removed.");
     }

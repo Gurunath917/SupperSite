@@ -215,6 +215,144 @@ class EditorController extends Controller
         return back()->with('success', 'Uploaded photos automatically assigned to menu items!');
     }
 
+    public function addGalleryPhoto(Request $request, Business $business)
+    {
+        $this->authorizeBusiness($business);
+
+        $draft = $business->latestDraft;
+        if (!$draft) {
+            $draft = $this->generator->generateFullDraft($business);
+        }
+
+        $request->validate([
+            'image_file' => 'nullable|file|image|max:12288',
+            'image_url' => 'nullable|string',
+            'caption' => 'nullable|string|max:255',
+        ]);
+
+        $imgUrl = null;
+        $caption = $request->input('caption');
+
+        if ($request->hasFile('image_file')) {
+            $source = $this->ingestionService->handleFileUpload($business, $request->file('image_file'));
+            $imgUrl = $source->public_url;
+            if (empty($caption)) {
+                $caption = $source->title ?: $business->name;
+            }
+        } elseif ($request->filled('image_url')) {
+            $imgUrl = $request->input('image_url');
+            if (empty($caption)) {
+                $caption = $business->name;
+            }
+        } else {
+            return back()->with('error', 'Please choose an existing photo or upload an image file.');
+        }
+
+        $sections = $draft->sections ?? [];
+        $galleryImages = $sections['gallery']['images'] ?? [];
+
+        // Check if image already exists in gallery to prevent duplicates
+        $alreadyExists = false;
+        foreach ($galleryImages as $existing) {
+            if (($existing['url'] ?? '') === $imgUrl) {
+                $alreadyExists = true;
+                break;
+            }
+        }
+
+        if (!$alreadyExists) {
+            $galleryImages[] = [
+                'id' => null,
+                'url' => $imgUrl,
+                'caption' => $caption,
+            ];
+            $sections['gallery']['images'] = $galleryImages;
+
+            // If hero background was empty, also set this as hero background
+            if (empty($sections['hero']['background_image'])) {
+                $sections['hero']['background_image'] = $imgUrl;
+                $sections['hero']['hero_image'] = $imgUrl;
+            }
+
+            $draft->sections = $sections;
+            $draft->save();
+
+            return back()->with('success', 'Photo successfully added to website gallery!');
+        }
+
+        return back()->with('info', 'This photo is already in your gallery.');
+    }
+
+    public function deleteGalleryPhoto(Request $request, Business $business)
+    {
+        $this->authorizeBusiness($business);
+
+        $draft = $business->latestDraft;
+        if (!$draft) {
+            return back()->with('error', 'No active draft found.');
+        }
+
+        $request->validate([
+            'image_idx' => 'required|integer',
+        ]);
+
+        $idx = $request->integer('image_idx');
+        $sections = $draft->sections ?? [];
+        $galleryImages = $sections['gallery']['images'] ?? [];
+
+        if (!isset($galleryImages[$idx])) {
+            return back()->with('error', 'Selected gallery photo was not found.');
+        }
+
+        $removedTitle = $galleryImages[$idx]['caption'] ?? 'Photo';
+        array_splice($galleryImages, $idx, 1);
+        $sections['gallery']['images'] = array_values($galleryImages);
+
+        $draft->sections = $sections;
+        $draft->save();
+
+        return back()->with('success', "Photo '{$removedTitle}' removed from gallery.");
+    }
+
+    public function updateGalleryPhoto(Request $request, Business $business)
+    {
+        $this->authorizeBusiness($business);
+
+        $draft = $business->latestDraft;
+        if (!$draft) {
+            return back()->with('error', 'No active draft found.');
+        }
+
+        $request->validate([
+            'image_idx' => 'required|integer',
+            'caption' => 'nullable|string|max:255',
+            'image_file' => 'nullable|file|image|max:12288',
+        ]);
+
+        $idx = $request->integer('image_idx');
+        $sections = $draft->sections ?? [];
+        $galleryImages = $sections['gallery']['images'] ?? [];
+
+        if (!isset($galleryImages[$idx])) {
+            return back()->with('error', 'Selected gallery photo was not found.');
+        }
+
+        if ($request->hasFile('image_file')) {
+            $source = $this->ingestionService->handleFileUpload($business, $request->file('image_file'));
+            $galleryImages[$idx]['url'] = $source->public_url;
+        }
+
+        if ($request->has('caption')) {
+            $galleryImages[$idx]['caption'] = $request->input('caption') ?: $business->name;
+        }
+
+        $sections['gallery']['images'] = $galleryImages;
+        $draft->sections = $sections;
+        $draft->save();
+
+        return back()->with('success', 'Gallery photo caption updated successfully!');
+    }
+
     public function preview(Business $business)
     {
         $this->authorizeBusiness($business);

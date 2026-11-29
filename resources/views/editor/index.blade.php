@@ -417,6 +417,181 @@
                                 </div>
                             @endif
                         </div>
+                    @elseif ($secKey === 'gallery')
+                        <!-- Visual Photo Gallery Manager -->
+                        @php
+                            $currentGallery = $secData['images'] ?? [];
+                            $galleryTitle = $secData['title'] ?? 'Photo Gallery';
+                            $gallerySubtitle = $secData['subtitle'] ?? 'A glimpse into our kitchen, ambiance, and dining experience.';
+                        @endphp
+
+                        <div class="p-6 border-b border-slate-100 bg-amber-50/20 space-y-6">
+                            <!-- Gallery Header & Actions Bar -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-amber-200/80 p-4 shadow-2xs">
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                                        <span>📸</span>
+                                        <span>Website Photo Gallery</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                            {{ count($currentGallery) }} {{ count($currentGallery) === 1 ? 'Photo' : 'Photos' }}
+                                        </span>
+                                    </h4>
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        Upload restaurant atmosphere, kitchen, and culinary photos. Visitors can click any photo on your website to open high-resolution fullscreen lightbox.
+                                    </p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <a href="{{ route('businesses.show', $business) }}" class="text-xs text-amber-700 font-semibold hover:underline flex items-center space-x-1">
+                                        <span>+ Manage Sources Hub &rarr;</span>
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Add New Photo Controls -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- 1. Direct File Upload to Gallery -->
+                                <div class="bg-white rounded-2xl border border-amber-200 p-4 space-y-3 shadow-2xs">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] uppercase tracking-wider font-bold text-slate-700 flex items-center space-x-1.5">
+                                            <span>📤</span>
+                                            <span>Upload New Photo to Gallery</span>
+                                        </span>
+                                        <span class="text-[10px] text-slate-400">JPG, PNG, WebP (up to 12MB)</span>
+                                    </div>
+                                    <form action="{{ route('editor.galleryAdd', $business) }}" method="POST" enctype="multipart/form-data" class="space-y-3">
+                                        @csrf
+                                        <div>
+                                            <input type="file" name="image_file" required accept="image/*"
+                                                   class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-amber-100 file:text-amber-800 hover:file:bg-amber-200 cursor-pointer border border-slate-200 rounded-xl p-1 bg-slate-50">
+                                        </div>
+                                        <div class="flex gap-2">
+                                            <input type="text" name="caption" placeholder="Optional caption (e.g. Handmade Fettuccine with Truffle)"
+                                                   class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                                            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition shadow-2xs shrink-0 flex items-center space-x-1">
+                                                <span>+</span>
+                                                <span>Upload Photo</span>
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <!-- 2. Pick from Existing Uploaded Sources -->
+                                <div class="bg-white rounded-2xl border border-amber-200 p-4 space-y-3 shadow-2xs">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-[11px] uppercase tracking-wider font-bold text-slate-700 flex items-center space-x-1.5">
+                                            <span>🖼️</span>
+                                            <span>Add from Uploaded Sources</span>
+                                        </span>
+                                        <span class="text-[10px] text-slate-400">{{ $galleryImages->count() }} photos available</span>
+                                    </div>
+
+                                    @if ($galleryImages->isNotEmpty())
+                                        <form action="{{ route('editor.galleryAdd', $business) }}" method="POST" class="space-y-3">
+                                            @csrf
+                                            <div class="flex gap-2">
+                                                <select name="image_url" required
+                                                        class="flex-1 text-xs px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-1 focus:ring-amber-500 truncate">
+                                                    <option value="">Select a source photo to add...</option>
+                                                    @foreach ($galleryImages as $sImg)
+                                                        <option value="{{ $sImg->public_url }}">
+                                                            {{ $sImg->title ?: 'Photo #' . $sImg->id }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition shadow-2xs shrink-0 flex items-center space-x-1">
+                                                    <span>+</span>
+                                                    <span>Add to Gallery</span>
+                                                </button>
+                                            </div>
+                                            <input type="text" name="caption" placeholder="Custom display caption (optional)"
+                                                   class="w-full text-xs px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                                        </form>
+                                    @else
+                                        <div class="text-xs text-slate-400 py-4 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                                            No photos uploaded to Sources yet. Use the upload box on the left!
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- 3. Current Photos in Gallery (Grid with Update & Delete controls) -->
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                                        Current Photos Displayed in Gallery ({{ count($currentGallery) }})
+                                    </span>
+                                    <span class="text-[11px] text-slate-400">Click Delete to remove any unwanted or placeholder image</span>
+                                </div>
+
+                                @if (!empty($currentGallery))
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                        @foreach ($currentGallery as $gIdx => $gItem)
+                                            @php
+                                                $gUrl = $gItem['url'] ?? '';
+                                                $gCaption = $gItem['caption'] ?? $business->name;
+                                            @endphp
+                                            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs flex flex-col group hover:shadow-md transition">
+                                                <!-- Image Thumbnail Preview -->
+                                                <div class="w-full aspect-square bg-slate-100 relative overflow-hidden">
+                                                    <img src="{{ $gUrl }}" alt="{{ $gCaption }}" class="w-full h-full object-cover">
+                                                    <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/70 text-white">
+                                                        #{{ $gIdx + 1 }}
+                                                    </span>
+                                                </div>
+
+                                                <!-- Caption Edit & Action Buttons -->
+                                                <div class="p-3 space-y-2.5 flex-1 flex flex-col justify-between">
+                                                    <form action="{{ route('editor.galleryUpdate', $business) }}" method="POST" class="space-y-1.5">
+                                                        @csrf
+                                                        <input type="hidden" name="image_idx" value="{{ $gIdx }}">
+                                                        <label class="text-[10px] font-bold uppercase text-slate-400 block">Caption / Title</label>
+                                                        <div class="flex gap-1">
+                                                            <input type="text" name="caption" value="{{ $gCaption }}"
+                                                                   class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-500">
+                                                            <button type="submit" title="Save caption"
+                                                                    class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-800 text-xs font-bold transition">
+                                                                Save
+                                                            </button>
+                                                        </div>
+                                                    </form>
+
+                                                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+                                                        <!-- Shortcut: Set as Hero Background -->
+                                                        <form action="{{ route('editor.heroBackground', $business) }}" method="POST" class="inline">
+                                                            @csrf
+                                                            <input type="hidden" name="background_url" value="{{ $gUrl }}">
+                                                            <button type="submit" class="text-[11px] text-amber-700 hover:text-amber-900 font-semibold flex items-center space-x-1" title="Set this photo as Hero background">
+                                                                <span>🌟</span>
+                                                                <span>Set Hero</span>
+                                                            </button>
+                                                        </form>
+
+                                                        <!-- Delete Photo from Gallery -->
+                                                        <form action="{{ route('editor.galleryDelete', $business) }}" method="POST" class="inline"
+                                                              onsubmit="return confirm('Delete this photo from the website gallery?')">
+                                                            @csrf
+                                                            <input type="hidden" name="image_idx" value="{{ $gIdx }}">
+                                                            <button type="submit" class="text-[11px] text-rose-600 hover:text-rose-800 font-semibold flex items-center space-x-1">
+                                                                <span>🗑️</span>
+                                                                <span>Delete</span>
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                @else
+                                    <div class="p-8 text-center bg-white rounded-2xl border border-dashed border-amber-300 space-y-2">
+                                        <span class="text-3xl block">📸</span>
+                                        <p class="text-xs font-semibold text-slate-700">Your Photo Gallery is currently empty.</p>
+                                        <p class="text-xs text-slate-500 max-w-sm mx-auto">
+                                            Upload food and dining room photos using the forms above to showcase your kitchen and ambiance on your website!
+                                        </p>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
                     @endif
 
                     <!-- Collapsible JSON Editor Form (Advanced) -->
@@ -430,7 +605,7 @@
                             <span class="text-[11px] text-slate-400">Advanced copy & structure editing</span>
                         </div>
 
-                        <div id="raw-json-{{ $secKey }}" class="{{ in_array($secKey, ['hero', 'menu']) ? 'hidden' : '' }} space-y-3 pt-2">
+                        <div id="raw-json-{{ $secKey }}" class="{{ in_array($secKey, ['hero', 'menu', 'gallery']) ? 'hidden' : '' }} space-y-3 pt-2">
                             <form action="{{ route('editor.updateSection', [$business, $secKey]) }}" method="POST">
                                 @csrf
                                 <div class="space-y-1">

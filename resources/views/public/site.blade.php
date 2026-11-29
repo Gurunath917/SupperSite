@@ -641,15 +641,20 @@
                     </p>
                 </div>
 
-                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 {{ count($gallery['images']) === 2 ? 'sm:grid-cols-2 max-w-2xl mx-auto' : (count($gallery['images']) === 3 ? 'sm:grid-cols-3 max-w-4xl mx-auto' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4') }} gap-4 sm:gap-6">
                     @foreach ($gallery['images'] as $img)
-                        <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border shadow-2xs cursor-pointer theme-card"
+                        <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
                              onclick="openPhotoLightbox('{{ e($img['url']) }}', '{{ e($img['caption'] ?? $bizName) }}')">
                             <img src="{{ e($img['url']) }}" alt="{{ e($img['caption'] ?? $bizName) }}"
-                                 class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition p-4 flex flex-col justify-end">
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
                                 <span class="text-white text-xs font-semibold">{{ e($img['caption'] ?? $bizName) }}</span>
-                                <span class="text-amber-300 text-[10px] mt-0.5">Click to view full photo</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
                             </div>
                         </div>
                     @endforeach

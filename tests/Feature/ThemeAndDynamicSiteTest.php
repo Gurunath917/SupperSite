@@ -386,4 +386,79 @@ class ThemeAndDynamicSiteTest extends TestCase
         $response->assertSee('href="#contact"', false);
         $response->assertSee('Contact Us');
     }
+
+    public function test_owner_can_add_update_and_delete_photos_in_gallery(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Trattoria Bella Italia',
+            'city' => 'Chicago, IL',
+            'slug' => 'trattoria-bella-italia',
+        ]);
+
+        $generator = app(WebsiteGeneratorService::class);
+        $draft = $generator->generateFullDraft($business);
+
+        // 1. Upload new photo directly into gallery
+        $fakeImg = \Illuminate\Http\UploadedFile::fake()->image('patio_dining.jpg', 600, 400);
+        $resAdd = $this->actingAs($user)->post(route('editor.galleryAdd', $business), [
+            'image_file' => $fakeImg,
+            'caption' => 'Summer Patio Dining',
+        ]);
+        $resAdd->assertRedirect();
+        $resAdd->assertSessionHas('success');
+
+        $draft->refresh();
+        $gallery = $draft->sections['gallery']['images'] ?? [];
+        $this->assertNotEmpty($gallery);
+        $lastPhoto = end($gallery);
+        $this->assertEquals('Summer Patio Dining', $lastPhoto['caption']);
+        $this->assertNotEmpty($lastPhoto['url']);
+
+        // 2. Update photo caption
+        $resUpdate = $this->actingAs($user)->post(route('editor.galleryUpdate', $business), [
+            'image_idx' => count($gallery) - 1,
+            'caption' => 'Candlelit Summer Patio Dining',
+        ]);
+        $resUpdate->assertRedirect();
+        $resUpdate->assertSessionHas('success');
+
+        $draft->refresh();
+        $updatedGallery = $draft->sections['gallery']['images'];
+        $this->assertEquals('Candlelit Summer Patio Dining', $updatedGallery[count($updatedGallery) - 1]['caption']);
+
+        // 3. Delete photo from gallery
+        $countBefore = count($updatedGallery);
+        $resDel = $this->actingAs($user)->post(route('editor.galleryDelete', $business), [
+            'image_idx' => $countBefore - 1,
+        ]);
+        $resDel->assertRedirect();
+        $resDel->assertSessionHas('success');
+
+        $draft->refresh();
+        $this->assertCount($countBefore - 1, $draft->sections['gallery']['images']);
+    }
+
+    public function test_unauthorized_user_cannot_modify_gallery(): void
+    {
+        $owner = User::factory()->create();
+        $stranger = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $owner->id,
+            'name' => 'Trattoria Bella Italia',
+            'city' => 'Chicago, IL',
+            'slug' => 'trattoria-bella-italia',
+        ]);
+
+        $fakeImg = \Illuminate\Http\UploadedFile::fake()->image('unauthorized.jpg', 600, 400);
+
+        $this->actingAs($stranger)
+            ->post(route('editor.galleryAdd', $business), ['image_file' => $fakeImg])
+            ->assertForbidden();
+
+        $this->actingAs($stranger)
+            ->post(route('editor.galleryDelete', $business), ['image_idx' => 0])
+            ->assertForbidden();
+    }
 }
