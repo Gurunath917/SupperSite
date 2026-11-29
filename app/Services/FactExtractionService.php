@@ -302,34 +302,10 @@ PROMPT;
             ];
         }
 
-        // 5. Menu Items extraction (matches "Dish Name ... ₹XX", "Dish Name ... Rs. XX", or "$XX.XX")
-        if (preg_match_all('/([A-Z][a-zA-Z0-9\s\',&()-]{3,45})\s*[\-–:]?\s*((?:₹|Rs\.?|\$)\s*\d+(?:\.\d{2})?|\d+\s*(?:USD|EUR|GBP|INR))/mu', $content, $matches, PREG_SET_ORDER)) {
-            $count = 0;
-            foreach ($matches as $match) {
-                $rawNameLines = explode("\n", $match[1]);
-                $dishName = trim(end($rawNameLines));
-                $dishName = rtrim($dishName, " -–:");
-                $price = trim($match[2]);
-                // Filter false positives
-                if (strlen($dishName) > 3 && !preg_match('/^(Phone|Tel|Call|Email|Address|Open|Hours|Total|Tax|Subtotal)$/i', $dishName)) {
-                    $itemData = [
-                        'name' => $dishName,
-                        'price' => $price,
-                        'description' => '',
-                        'category' => 'Specialties',
-                        'dietary' => [],
-                    ];
-
-                    $extracted[] = [
-                        'field_name' => 'menu_item',
-                        'fact_value' => json_encode($itemData),
-                        'evidence_excerpt' => trim($match[0]),
-                        'confidence_score' => 0.85,
-                    ];
-                    $count++;
-                    if ($count >= 10) break; // Maximum 10 items in heuristic mode
-                }
-            }
+        // 5. Menu Items extraction (matches structured menu lines, prices, descriptions, and categories)
+        $menuFacts = $this->extractMenuItemsHeuristically($content);
+        foreach ($menuFacts as $mFact) {
+            $extracted[] = $mFact;
         }
 
         // 6. Tagline / About (from first meaningful paragraph)
@@ -344,6 +320,171 @@ PROMPT;
                     'confidence_score' => 0.75,
                 ];
                 break;
+            }
+        }
+
+        return $extracted;
+    }
+
+    /**
+     * Line-by-line and block heuristic parser for rich menus with dish names, prices, descriptions, and categories.
+     */
+    protected function extractMenuItemsHeuristically(string $content): array
+    {
+        $extracted = [];
+        $lines = preg_split('/\r\n|\r|\n/', $content);
+        $numLines = count($lines);
+        $currentCategory = 'Specialties';
+
+        $priceRegexStr = '((?:₹|Rs\.?|\$|€|£)\s*\d+(?:\.\d{2})?|\d+\s*(?:USD|EUR|GBP|INR))';
+        $priceRegex = '/' . $priceRegexStr . '/u';
+
+        $knownCategoryKeywords = [
+            'appetizer', 'starter', 'main', 'entree', 'tiffin', 'dosa', 'thali', 'rice',
+            'curry', 'curries', 'dessert', 'sweet', 'beverage', 'drink', 'soup', 'salad',
+            'bread', 'special', 'seafood', 'pasta', 'pizza', 'breakfast', 'lunch', 'dinner',
+            'snack', 'side', 'kebab', 'biryani', 'tandoori'
+        ];
+
+        $seenDishes = [];
+
+        for ($i = 0; $i < $numLines; $i++) {
+            $line = trim($lines[$i]);
+            if (empty($line)) {
+                continue;
+            }
+
+            // Skip metadata lines
+            if (preg_match('/^(address|location|phone|tel|mobile|email|website|hours|timings|open|verified amenities|about our)/i', $line)) {
+                continue;
+            }
+
+            // Category detection: Short, non-bullet line without price
+            $hasPrice = preg_match($priceRegex, $line);
+            if (!$hasPrice && strlen($line) <= 80 && !str_starts_with($line, '-') && !str_starts_with($line, '•') && !str_contains($line, ':')) {
+                $isAllUpper = ($line === mb_strtoupper($line, 'UTF-8')) && preg_match('/[A-Z]/', $line);
+                $hasCatKeyword = false;
+                foreach ($knownCategoryKeywords as $kw) {
+                    if (stripos($line, $kw) !== false) {
+                        $hasCatKeyword = true;
+                        break;
+                    }
+                }
+
+                if ($isAllUpper || $hasCatKeyword) {
+                    $cleanCat = trim(preg_replace('/\(.*?\)/', '', $line));
+                    if (strlen($cleanCat) >= 3 && !preg_match('/^(menu|guest information|official menu)$/i', $cleanCat)) {
+                        $currentCategory = ucwords(strtolower($cleanCat));
+                        continue;
+                    }
+                }
+            }
+
+            // Dish detection: Name followed by price
+            // Pattern matches: "Dish Name - ₹90", "Dish Name: $15.00", "Dish Name ... ₹100", "Dish Name ₹90"
+            if (preg_match('/^([A-Z0-9][a-zA-Z0-9\s\',&()\-–.]{2,65}?)\s*[\-–:•|]?\s*' . $priceRegexStr . '$/u', $line, $m)) {
+                $rawDishName = trim($m[1], " \t\n\r\0\x0B-–:•|");
+                $dishPrice = trim($m[2]);
+
+                $dishName = html_entity_decode($rawDishName, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $dishKey = strtolower($dishName);
+
+                if (strlen($dishName) > 2 && !isset($seenDishes[$dishKey]) && !preg_match('/^(phone|tel|call|email|address|open|hours|total|tax|subtotal)$/i', $dishName)) {
+                    $seenDishes[$dishKey] = true;
+
+                    // Look ahead for description on subsequent lines
+                    $descLines = [];
+                    $lookahead = $i + 1;
+                    while ($lookahead < $numLines) {
+                        $nextLine = trim($lines[$lookahead]);
+                        if (empty($nextLine)) {
+                            // Blank line ends dish description
+                            break;
+                        }
+                        // Stop if line has a price or is a section header or field
+                        if (preg_match($priceRegex, $nextLine) || preg_match('/^(address|location|phone|tel|email|website|hours):/i', $nextLine)) {
+                            break;
+                        }
+                        $isNextUpper = ($nextLine === mb_strtoupper($nextLine, 'UTF-8')) && preg_match('/[A-Z]/', $nextLine) && strlen($nextLine) < 60;
+                        if ($isNextUpper) {
+                            break;
+                        }
+
+                        $descLines[] = $nextLine;
+                        $lookahead++;
+                        if (count($descLines) >= 3) break;
+                    }
+
+                    $dishDescription = html_entity_decode(implode(' ', $descLines), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    $i = $lookahead - 1; // Advance past description lines
+
+                    // Dietary detection
+                    $dietary = [];
+                    $lowerFull = strtolower($dishName . ' ' . $dishDescription);
+                    if (str_contains($lowerFull, 'pure veg') || str_contains($lowerFull, 'vegetarian') || str_contains($lowerFull, 'paneer') || str_contains($lowerFull, 'idli') || str_contains($lowerFull, 'dosa') || str_contains($lowerFull, 'sambar')) {
+                        $dietary[] = 'Vegetarian';
+                    }
+                    if (str_contains($lowerFull, 'spicy') || str_contains($lowerFull, 'mirchi') || str_contains($lowerFull, 'thecha') || str_contains($lowerFull, 'gunpowder') || str_contains($lowerFull, 'chilli') || str_contains($lowerFull, 'chili')) {
+                        $dietary[] = 'Spicy';
+                    }
+                    if (str_contains($lowerFull, 'chef') || str_contains($lowerFull, 'special') || str_contains($lowerFull, 'famous') || str_contains($lowerFull, 'signature')) {
+                        $dietary[] = 'Chef Special';
+                    }
+                    if (str_contains($lowerFull, 'ghee') || str_contains($lowerFull, 'a2')) {
+                        $dietary[] = 'Pure Desi Ghee';
+                    }
+
+                    $itemData = [
+                        'name' => $dishName,
+                        'price' => $dishPrice,
+                        'description' => $dishDescription,
+                        'category' => $currentCategory,
+                        'dietary' => array_values(array_unique($dietary)),
+                    ];
+
+                    $evidence = trim($line . (!empty($dishDescription) ? ' - ' . substr($dishDescription, 0, 80) : ''));
+                    $extracted[] = [
+                        'field_name' => 'menu_item',
+                        'fact_value' => json_encode($itemData),
+                        'evidence_excerpt' => $evidence,
+                        'confidence_score' => 0.88,
+                    ];
+
+                    if (count($extracted) >= 35) {
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Fallback: If line-by-line parser didn't find items (e.g. unstructured inline text)
+        if (empty($extracted)) {
+            if (preg_match_all('/([A-Z][a-zA-Z0-9\s\',&()-]{3,45})\s*[\-–:]?\s*' . $priceRegexStr . '/mu', $content, $matches, PREG_SET_ORDER)) {
+                $count = 0;
+                foreach ($matches as $match) {
+                    $rawNameLines = explode("\n", $match[1]);
+                    $dishName = html_entity_decode(trim(rtrim(end($rawNameLines), " -–:")), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    $price = trim($match[2]);
+
+                    if (strlen($dishName) > 3 && !preg_match('/^(Phone|Tel|Call|Email|Address|Open|Hours|Total|Tax|Subtotal)$/i', $dishName)) {
+                        $itemData = [
+                            'name' => $dishName,
+                            'price' => $price,
+                            'description' => '',
+                            'category' => 'Specialties',
+                            'dietary' => [],
+                        ];
+
+                        $extracted[] = [
+                            'field_name' => 'menu_item',
+                            'fact_value' => json_encode($itemData),
+                            'evidence_excerpt' => trim($match[0]),
+                            'confidence_score' => 0.85,
+                        ];
+                        $count++;
+                        if ($count >= 20) break;
+                    }
+                }
             }
         }
 

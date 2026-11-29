@@ -422,17 +422,17 @@
             <div class="text-center space-y-2">
                 <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--theme-primary)">Welcome</span>
                 <h2 class="font-serif-title text-3xl md:text-4xl font-bold {{ $isDark ? 'text-white' : 'text-slate-900' }}">
-                    {{ e($about['title'] ?? 'Our Story') }}
+                    {{ html_entity_decode($about['title'] ?? 'Our Story', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </h2>
                 @if (!empty($about['tagline']))
                     <p class="text-sm font-medium italic font-serif-title" style="color: var(--theme-accent)">
-                        {{ e($about['tagline']) }}
+                        {{ html_entity_decode($about['tagline'], ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                     </p>
                 @endif
             </div>
 
             <div class="prose prose-lg max-w-none text-center leading-relaxed font-light {{ $isDark ? 'text-slate-300' : 'text-slate-600' }}">
-                <p>{{ e($about['story'] ?? '') }}</p>
+                <p>{{ html_entity_decode($about['story'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</p>
             </div>
 
             @if (!empty($about['highlights']) && is_array($about['highlights']))
@@ -440,7 +440,7 @@
                     @foreach ($about['highlights'] as $hl)
                         <div class="p-6 rounded-2xl border space-y-2 transition shadow-2xs hover:shadow-md theme-card">
                             <span class="text-2xl">✨</span>
-                            <div class="text-sm font-semibold {{ $isDark ? 'text-slate-200' : 'text-slate-800' }}">{{ e($hl) }}</div>
+                            <div class="text-sm font-semibold {{ $isDark ? 'text-slate-200' : 'text-slate-800' }}">{{ html_entity_decode($hl, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</div>
                         </div>
                     @endforeach
                 </div>
@@ -454,10 +454,10 @@
             <div class="text-center space-y-2">
                 <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--theme-primary)">Culinary Offerings</span>
                 <h2 class="font-serif-title text-3xl md:text-5xl font-bold {{ $isDark ? 'text-white' : 'text-slate-900' }}">
-                    {{ e($menu['title'] ?? 'Our Menu') }}
+                    {{ html_entity_decode($menu['title'] ?? 'Our Menu', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </h2>
                 <p class="text-sm max-w-xl mx-auto" style="color: var(--theme-muted)">
-                    {{ e($menu['description'] ?? 'Crafted fresh daily using high-quality ingredients and authentic culinary traditions.') }}
+                    {{ html_entity_decode($menu['description'] ?? 'Crafted fresh daily using high-quality ingredients and authentic culinary traditions.', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </p>
             </div>
 
@@ -472,7 +472,7 @@
                         @foreach ($menu['categories'] as $catIdx => $cat)
                             <button type="button" onclick="filterMenuCategory('cat-{{ $catIdx }}', this)"
                                     class="cat-pill px-4 py-2 rounded-full text-xs font-semibold transition shadow-2xs border {{ $isDark ? 'bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700' : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300' }}">
-                                {{ e($cat['category_name'] ?? 'Section') }}
+                                {{ html_entity_decode($cat['category_name'] ?? 'Section', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                             </button>
                         @endforeach
                     </div>
@@ -496,7 +496,7 @@
                         <div class="menu-category-group space-y-6" data-category="cat-{{ $catIdx }}">
                             <div class="border-b pb-2 flex items-center justify-between" style="border-color: var(--theme-border)">
                                 <h3 class="font-serif-title text-2xl font-bold" style="color: var(--theme-primary-dark)">
-                                    {{ e($cat['category_name'] ?? 'Specialties') }}
+                                    {{ html_entity_decode($cat['category_name'] ?? 'Specialties', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                                 </h3>
                                 <span class="text-xs font-medium italic" style="color: var(--theme-muted)">Fresh to order</span>
                             </div>
@@ -505,16 +505,19 @@
                                 @foreach ($cat['items'] ?? [] as $item)
                                     @php
                                         $dishImg = $item['image'] ?? null;
+                                        $cleanDishName = html_entity_decode($item['name'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                        $cleanDishDesc = html_entity_decode($item['description'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                        $cleanDishPrice = html_entity_decode($item['price'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
                                     @endphp
                                     <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card {{ !empty($dishImg) ? 'cursor-pointer' : '' }}"
-                                         data-dish-name="{{ strtolower($item['name'] ?? '') }}"
-                                         data-dish-desc="{{ strtolower($item['description'] ?? '') }}"
-                                         @if (!empty($dishImg)) onclick="openPhotoLightbox('{{ e($dishImg) }}', '{{ e($item['name'] ?? '') }} · {{ e($item['price'] ?? '') }}')" @endif>
+                                         data-dish-name="{{ strtolower($cleanDishName) }}"
+                                         data-dish-desc="{{ strtolower($cleanDishDesc) }}"
+                                         @if (!empty($dishImg)) onclick="openPhotoLightbox('{{ $dishImg }}', '{{ addslashes($cleanDishName) }} · {{ addslashes($cleanDishPrice) }}')" @endif>
 
                                         @if (!empty($dishImg))
                                             <!-- Dish Photo Thumbnail -->
                                             <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
-                                                <img src="{{ e($dishImg) }}" alt="{{ e($item['name'] ?? '') }}"
+                                                <img src="{{ $dishImg }}" alt="{{ $cleanDishName }}"
                                                      class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
                                                 <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
                                                     🔍
@@ -525,19 +528,19 @@
                                         <div class="flex-1 space-y-2">
                                             <div class="flex items-start justify-between gap-3">
                                                 <h4 class="font-bold text-base {{ $isDark ? 'text-white' : 'text-slate-900' }}">
-                                                    {{ e($item['name'] ?? '') }}
+                                                    {{ $cleanDishName }}
                                                 </h4>
-                                                @if (!empty($item['price']))
+                                                @if (!empty($cleanDishPrice))
                                                     <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
                                                           style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
-                                                        {{ e($item['price']) }}
+                                                        {{ $cleanDishPrice }}
                                                     </span>
                                                 @endif
                                             </div>
 
-                                            @if (!empty($item['description']))
+                                            @if (!empty($cleanDishDesc))
                                                 <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
-                                                    {{ e($item['description']) }}
+                                                    {{ $cleanDishDesc }}
                                                 </p>
                                             @endif
 
@@ -545,7 +548,7 @@
                                                 <div class="flex flex-wrap gap-1.5 pt-1">
                                                     @foreach ($item['dietary'] as $tag)
                                                         <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                            {{ e($tag) }}
+                                                            {{ html_entity_decode($tag, ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                                                         </span>
                                                     @endforeach
                                                 </div>
@@ -575,7 +578,7 @@
             <div class="text-center space-y-2">
                 <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--theme-primary)">Visit Us</span>
                 <h2 class="font-serif-title text-3xl md:text-4xl font-bold {{ $isDark ? 'text-white' : 'text-slate-900' }}">
-                    {{ e($hoursLoc['title'] ?? 'Hours & Location') }}
+                    {{ html_entity_decode($hoursLoc['title'] ?? 'Hours & Location', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </h2>
             </div>
 
@@ -643,7 +646,7 @@
                             </div>
 
                             <div id="raw-hours-text" class="p-4 rounded-2xl border text-sm font-medium whitespace-pre-line leading-relaxed {{ $isDark ? 'bg-slate-800/80 border-slate-700 text-slate-100' : 'bg-slate-50 border-slate-200 text-slate-800' }}">
-                                {{ e($hoursLoc['hours'] ?? 'Please contact us for operating hours.') }}
+                                {{ html_entity_decode($hoursLoc['hours'] ?? 'Please contact us for operating hours.', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                             </div>
 
                             <p class="text-[11px] leading-tight" style="color: var(--theme-muted)">
@@ -663,23 +666,26 @@
                 <div class="text-center space-y-2">
                     <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--theme-primary)">Atmosphere & Dishes</span>
                     <h2 class="font-serif-title text-3xl md:text-4xl font-bold {{ $isDark ? 'text-white' : 'text-slate-900' }}">
-                        {{ e($gallery['title'] ?? 'Photo Gallery') }}
+                        {{ html_entity_decode($gallery['title'] ?? 'Photo Gallery', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                     </h2>
                     <p class="text-sm max-w-xl mx-auto" style="color: var(--theme-muted)">
-                        {{ e($gallery['subtitle'] ?? 'A glimpse into our kitchen, handcrafted dishes, and welcoming dining experience.') }}
+                        {{ html_entity_decode($gallery['subtitle'] ?? 'A glimpse into our kitchen, handcrafted dishes, and welcoming dining experience.', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                     </p>
                 </div>
 
                 <div class="grid grid-cols-2 {{ count($gallery['images']) === 2 ? 'sm:grid-cols-2 max-w-2xl mx-auto' : (count($gallery['images']) === 3 ? 'sm:grid-cols-3 max-w-4xl mx-auto' : 'sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4') }} gap-4 sm:gap-6">
                     @foreach ($gallery['images'] as $img)
+                        @php
+                            $imgCaption = html_entity_decode($img['caption'] ?? $bizName, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                        @endphp
                         <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
-                             onclick="openPhotoLightbox('{{ e($img['url']) }}', '{{ e($img['caption'] ?? $bizName) }}')">
-                            <img src="{{ e($img['url']) }}" alt="{{ e($img['caption'] ?? $bizName) }}"
+                             onclick="openPhotoLightbox('{{ $img['url'] }}', '{{ addslashes($imgCaption) }}')">
+                            <img src="{{ $img['url'] }}" alt="{{ $imgCaption }}"
                                  loading="lazy"
                                  decoding="async"
                                  class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
                             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
-                                <span class="text-white text-xs font-semibold">{{ e($img['caption'] ?? $bizName) }}</span>
+                                <span class="text-white text-xs font-semibold">{{ $imgCaption }}</span>
                                 <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
                                     <span>🔍</span>
                                     <span>Click to view full photo</span>
@@ -698,10 +704,10 @@
             <div class="space-y-3">
                 <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--theme-accent)">Reserve & Inquire</span>
                 <h2 class="font-serif-title text-3xl md:text-5xl font-bold">
-                    {{ e($contact['title'] ?? 'Book Your Table') }}
+                    {{ html_entity_decode($contact['title'] ?? 'Book Your Table', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </h2>
                 <p class="text-slate-200/90 text-sm md:text-base max-w-xl mx-auto font-light leading-relaxed">
-                    {{ e($contact['message'] ?? 'We look forward to welcoming you. For reservations, private bookings, or inquiries, please contact us.') }}
+                    {{ html_entity_decode($contact['message'] ?? 'We look forward to welcoming you. For reservations, private bookings, or inquiries, please contact us.', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                 </p>
             </div>
 

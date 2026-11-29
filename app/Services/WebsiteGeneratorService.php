@@ -318,7 +318,14 @@ PROMPT;
             $userPrompt .= "\n\nOwner Design Notes: " . $customNotes;
         }
 
-        return $this->gemini->generateStructuredJson($systemPrompt, $userPrompt);
+        $result = $this->gemini->generateStructuredJson($systemPrompt, $userPrompt);
+
+        // Strict Requirement: Restaurant name is the primary H1 headline
+        if (isset($result['hero'])) {
+            $result['hero']['headline'] = $business->name;
+        }
+
+        return $result;
     }
 
     /**

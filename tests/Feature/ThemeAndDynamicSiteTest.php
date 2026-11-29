@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Business;
 use App\Models\Fact;
 use App\Models\SiteDraft;
+use App\Models\Source;
 use App\Models\User;
+use App\Services\FactExtractionService;
 use App\Services\PublishingService;
 use App\Services\WebsiteGeneratorService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -499,5 +501,81 @@ class ThemeAndDynamicSiteTest extends TestCase
         $response->assertSee('Print / Save PDF');
         $response->assertSee('printBookingReceipt');
         $response->assertSee('sendReceiptToWhatsApp');
+    }
+
+    public function test_menu_extraction_extracts_descriptions_and_public_site_renders_them_without_double_escaping(): void
+    {
+        $user = User::factory()->create();
+        $business = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Dakshin Bhavan',
+            'city' => 'Pune',
+            'slug' => 'dakshin-bhavan-pune',
+        ]);
+
+        $extractor = app(FactExtractionService::class);
+        $menuContent = <<<MENU
+SIGNATURE TIFFIN & STEAMED SPECIALTIES
+Thatte Idli with Desi Ghee & Podi - ₹90
+Large plate-sized soft and spongy steamed rice cake, drizzled generously with molten A2 ghee and spicy gunpowder podi.
+
+Crispy Medu Vada Sambar (2 Pcs) - ₹80
+Golden crispy lentil doughnuts with fluffy interior, served with hot aromatic drumstick sambar.
+MENU;
+
+        $source = Source::create([
+            'business_id' => $business->id,
+            'type' => Source::TYPE_MANUAL,
+            'title' => 'Menu Text',
+            'status' => Source::STATUS_PARSED,
+            'raw_content' => $menuContent,
+        ]);
+
+        $facts = $extractor->extractWithHeuristics($source, $menuContent);
+
+        // Find Thatte Idli fact
+        $idliFact = null;
+        foreach ($facts as $f) {
+            if ($f['field_name'] === 'menu_item') {
+                $dec = json_decode($f['fact_value'], true);
+                if (str_contains($dec['name'], 'Thatte Idli')) {
+                    $idliFact = $dec;
+                    break;
+                }
+            }
+        }
+
+        $this->assertNotNull($idliFact);
+        $this->assertEquals('Thatte Idli with Desi Ghee & Podi', $idliFact['name']);
+        $this->assertEquals('₹90', $idliFact['price']);
+        $this->assertEquals('Signature Tiffin & Steamed Specialties', $idliFact['category']);
+        $this->assertStringContainsString('Large plate-sized soft and spongy', $idliFact['description']);
+        $this->assertContains('Vegetarian', $idliFact['dietary']);
+
+        // Save and confirm facts to generate website draft
+        foreach ($facts as $fData) {
+            $source->facts()->create([
+                'business_id' => $business->id,
+                'field_name' => $fData['field_name'],
+                'fact_value' => $fData['fact_value'],
+                'evidence_excerpt' => $fData['evidence_excerpt'],
+                'confidence_score' => $fData['confidence_score'],
+                'status' => Fact::STATUS_CONFIRMED,
+            ]);
+        }
+
+        $generator = app(WebsiteGeneratorService::class);
+        $draft = $generator->generateFullDraft($business);
+
+        $publishing = app(PublishingService::class);
+        $publishing->publish($business, $user);
+
+        $response = $this->get('/sites/' . $business->slug);
+        $response->assertStatus(200);
+
+        // Assert description is rendered
+        $response->assertSee('Large plate-sized soft and spongy steamed rice cake');
+        $response->assertSee('Signature Tiffin &amp; Steamed Specialties', false);
+        $response->assertDontSee('&amp;amp;', false);
     }
 }

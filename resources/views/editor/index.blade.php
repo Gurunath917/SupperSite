@@ -363,18 +363,18 @@
                                                         <!-- Dish Info & Instant Actions -->
                                                         <div class="flex-1 min-w-0 space-y-1.5">
                                                             <div class="flex items-start justify-between gap-1">
-                                                                <div class="font-bold text-xs text-slate-900 truncate" title="{{ $dish['name'] ?? '' }}">
-                                                                    {{ $dish['name'] ?? 'Untitled Dish' }}
+                                                                <div class="font-bold text-xs text-slate-900 truncate" title="{{ html_entity_decode($dish['name'] ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}">
+                                                                    {{ html_entity_decode($dish['name'] ?? 'Untitled Dish', ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                                                                 </div>
                                                                 @if (!empty($dish['price']))
                                                                     <span class="text-[11px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 shrink-0">
-                                                                        {{ $dish['price'] }}
+                                                                        {{ html_entity_decode($dish['price'], ENT_QUOTES | ENT_HTML5, 'UTF-8') }}
                                                                     </span>
                                                                 @endif
                                                             </div>
 
                                                             @if (!empty($dish['description']))
-                                                                <p class="text-[11px] text-slate-500 line-clamp-1">{{ $dish['description'] }}</p>
+                                                                <p class="text-[11px] text-slate-500 line-clamp-1">{{ html_entity_decode($dish['description'], ENT_QUOTES | ENT_HTML5, 'UTF-8') }}</p>
                                                             @endif
 
                                                             <!-- Photo Assignment Controls -->

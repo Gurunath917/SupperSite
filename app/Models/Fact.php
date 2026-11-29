@@ -57,9 +57,14 @@ class Fact extends Model
         $decoded = json_decode($this->fact_value, true);
         if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
             if (isset($decoded['name'])) {
-                $val = $decoded['name'];
-                if (isset($decoded['price'])) $val .= ' - ' . $decoded['price'];
-                if (isset($decoded['description'])) $val .= ' (' . $decoded['description'] . ')';
+                $val = html_entity_decode($decoded['name'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                if (!empty($decoded['price'])) {
+                    $val .= ' - ' . html_entity_decode($decoded['price'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                }
+                if (!empty($decoded['description'])) {
+                    $desc = html_entity_decode($decoded['description'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                    $val .= ' (' . (strlen($desc) > 80 ? substr($desc, 0, 77) . '...' : $desc) . ')';
+                }
                 return $val;
             }
             return json_encode($decoded, JSON_PRETTY_PRINT);
