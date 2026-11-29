@@ -103,18 +103,14 @@ class WebsiteGeneratorService
             $sections = $this->generateDeterministic($business, $verified);
         }
 
-        // Default theme
-        $theme = [
-            'theme_style' => 'warm_bistro',
-            'primary_color' => '#d97706', // amber-600
-            'accent_color' => '#b45309',  // amber-700
-            'background_color' => '#fffbeb', // amber-50
-            'font_heading' => 'Playfair Display, Georgia, serif',
-            'font_body' => 'Inter, system-ui, sans-serif',
-        ];
+        $sections = $this->attachGalleryImagesToMenu($sections, $verified['gallery_images'] ?? []);
 
-        // Save as new draft or increment version
-        $latestDraft = $business->latestDraft;
+        // Determine best theme matching category or keep current theme
+        $latestDraft = $business->drafts()->first();
+        $theme = ($latestDraft && !empty($latestDraft->theme_config) && !empty($latestDraft->theme_config['name']))
+            ? $latestDraft->theme_config
+            : self::detectBestTheme($business);
+
         $version = $latestDraft ? ($latestDraft->version + 1) : 1;
 
         $draft = SiteDraft::create([
@@ -126,6 +122,8 @@ class WebsiteGeneratorService
 
         $business->status = 'draft_ready';
         $business->save();
+        $business->unsetRelation('latestDraft');
+        $business->unsetRelation('drafts');
 
         return $draft;
     }
@@ -153,6 +151,12 @@ class WebsiteGeneratorService
             $newSectionContent = $defaultSections[$sectionKey] ?? ($currentSections[$sectionKey] ?? []);
         }
 
+        if ($sectionKey === 'menu' && !empty($newSectionContent['categories'])) {
+            $tempWrapper = ['menu' => $newSectionContent];
+            $tempWrapper = $this->attachGalleryImagesToMenu($tempWrapper, $verified['gallery_images'] ?? []);
+            $newSectionContent = $tempWrapper['menu'];
+        }
+
         $currentSections[$sectionKey] = $newSectionContent;
 
         // Update draft
@@ -160,6 +164,40 @@ class WebsiteGeneratorService
         $draft->save();
 
         return $draft;
+    }
+
+    /**
+     * Smartly associate uploaded photos with menu items that don't have an image set.
+     */
+    public function attachGalleryImagesToMenu(array $sections, array $galleryImages): array
+    {
+        if (empty($galleryImages) || empty($sections['menu']['categories'])) {
+            return $sections;
+        }
+
+        $validUrls = array_values(array_filter(array_map(function ($img) {
+            return is_array($img) ? ($img['url'] ?? null) : null;
+        }, $galleryImages)));
+
+        if (empty($validUrls)) {
+            return $sections;
+        }
+
+        $imgIdx = 0;
+        foreach ($sections['menu']['categories'] as &$cat) {
+            if (!isset($cat['items']) || !is_array($cat['items'])) {
+                continue;
+            }
+            foreach ($cat['items'] as &$dish) {
+                if (empty($dish['image'])) {
+                    $dish['image'] = $validUrls[$imgIdx % count($validUrls)];
+                    $imgIdx++;
+                }
+            }
+        }
+        unset($cat, $dish);
+
+        return $sections;
     }
 
     /**
@@ -204,6 +242,7 @@ Schema required:
             "name": string,
             "price": string,
             "description": string,
+            "image": string|null,
             "dietary": [string]
           }
         ]
@@ -318,12 +357,27 @@ PROMPT;
         $galleryImages = [];
         foreach ($verified['gallery_images'] as $img) {
             $galleryImages[] = [
+                'id' => $img['id'] ?? null,
                 'url' => $img['url'],
                 'caption' => $img['title'] ?: $business->name,
             ];
         }
 
         $heroImage = !empty($galleryImages[0]['url']) ? $galleryImages[0]['url'] : null;
+
+        // Smartly attach uploaded photos to dishes if not already specified
+        if (!empty($galleryImages)) {
+            $imgIdx = 0;
+            foreach ($categories as &$cat) {
+                foreach ($cat['items'] as &$dish) {
+                    if (empty($dish['image']) && isset($galleryImages[$imgIdx])) {
+                        $dish['image'] = $galleryImages[$imgIdx]['url'];
+                        $imgIdx = ($imgIdx + 1) % count($galleryImages);
+                    }
+                }
+            }
+            unset($cat, $dish);
+        }
 
         return [
             'hero' => [
@@ -372,5 +426,133 @@ PROMPT;
                 'reservation_cta' => 'Call to Reserve',
             ],
         ];
+    }
+
+    /**
+     * Curated, accessible high-converting restaurant color themes.
+     */
+    public static function getAvailableThemes(): array
+    {
+        return [
+            'warm_tuscan' => [
+                'id' => 'warm_tuscan',
+                'name' => 'Warm Tuscan',
+                'description' => 'Earthy amber, terracotta & warm cream. Perfect for Italian, pizzerias & rustic bistros.',
+                'primary_color' => '#d97706',
+                'primary_dark' => '#92400e',
+                'accent_color' => '#ea580c',
+                'background_color' => '#fffdfa',
+                'card_bg' => '#ffffff',
+                'dark_section' => '#451a03',
+                'text_color' => '#1e293b',
+                'muted_text' => '#64748b',
+                'border_color' => 'rgba(217, 119, 6, 0.15)',
+                'font_heading' => 'Playfair Display, Georgia, serif',
+                'font_body' => 'Inter, system-ui, sans-serif',
+                'badge_color' => '#fef3c7',
+                'badge_text' => '#92400e',
+                'is_dark' => false,
+            ],
+            'royal_saffron' => [
+                'id' => 'royal_saffron',
+                'name' => 'Royal Saffron & Ruby',
+                'description' => 'Vibrant crimson, rich gold & warm spice. Ideal for Indian, Punjabi, Asian & Mexican dining.',
+                'primary_color' => '#e11d48',
+                'primary_dark' => '#9f1239',
+                'accent_color' => '#f59e0b',
+                'background_color' => '#fff5f5',
+                'card_bg' => '#ffffff',
+                'dark_section' => '#4c0519',
+                'text_color' => '#1e293b',
+                'muted_text' => '#64748b',
+                'border_color' => 'rgba(225, 29, 72, 0.15)',
+                'font_heading' => 'Playfair Display, Georgia, serif',
+                'font_body' => 'Inter, system-ui, sans-serif',
+                'badge_color' => '#ffe4e6',
+                'badge_text' => '#9f1239',
+                'is_dark' => false,
+            ],
+            'midnight_luxury' => [
+                'id' => 'midnight_luxury',
+                'name' => 'Midnight Onyx & Champagne',
+                'description' => 'Deep charcoal, slate & champagne gold. Best for fine dining, steakhouses, wine bars & lounges.',
+                'primary_color' => '#d4af37',
+                'primary_dark' => '#b8860b',
+                'accent_color' => '#f3e8c8',
+                'background_color' => '#090d16',
+                'card_bg' => '#131b2e',
+                'dark_section' => '#030712',
+                'text_color' => '#f8fafc',
+                'muted_text' => '#94a3b8',
+                'border_color' => 'rgba(212, 175, 55, 0.25)',
+                'font_heading' => 'Playfair Display, Georgia, serif',
+                'font_body' => 'Inter, system-ui, sans-serif',
+                'badge_color' => 'rgba(212, 175, 55, 0.15)',
+                'badge_text' => '#d4af37',
+                'is_dark' => true,
+            ],
+            'emerald_botanical' => [
+                'id' => 'emerald_botanical',
+                'name' => 'Emerald Botanical',
+                'description' => 'Forest green, fresh mint & sage. Tailored for cafes, bakeries, vegan & organic farm-to-table.',
+                'primary_color' => '#059669',
+                'primary_dark' => '#064e3b',
+                'accent_color' => '#10b981',
+                'background_color' => '#f7fee7',
+                'card_bg' => '#ffffff',
+                'dark_section' => '#064e3b',
+                'text_color' => '#1e293b',
+                'muted_text' => '#64748b',
+                'border_color' => 'rgba(5, 150, 105, 0.15)',
+                'font_heading' => 'Playfair Display, serif',
+                'font_body' => 'Inter, system-ui, sans-serif',
+                'badge_color' => '#d1fae5',
+                'badge_text' => '#065f46',
+                'is_dark' => false,
+            ],
+            'coastal_azure' => [
+                'id' => 'coastal_azure',
+                'name' => 'Coastal Azure',
+                'description' => 'Deep ocean navy, Mediterranean sky blue & warm sand. Perfect for seafood, Greek & sushi.',
+                'primary_color' => '#0284c7',
+                'primary_dark' => '#075985',
+                'accent_color' => '#f59e0b',
+                'background_color' => '#f0f9ff',
+                'card_bg' => '#ffffff',
+                'dark_section' => '#082f49',
+                'text_color' => '#1e293b',
+                'muted_text' => '#64748b',
+                'border_color' => 'rgba(2, 132, 199, 0.15)',
+                'font_heading' => 'Playfair Display, serif',
+                'font_body' => 'Inter, system-ui, sans-serif',
+                'badge_color' => '#e0f2fe',
+                'badge_text' => '#0369a1',
+                'is_dark' => false,
+            ],
+        ];
+    }
+
+    /**
+     * Auto-detect best suited color theme from business name & cuisine.
+     */
+    public static function detectBestTheme(Business $business): array
+    {
+        $all = self::getAvailableThemes();
+        $text = strtolower($business->name . ' ' . ($business->category ?? '') . ' ' . ($business->description ?? ''));
+
+        if (preg_match('/(indian|punjabi|spice|biryani|curry|tandoori|mexican|taco|thai|asian|kolhapur)/i', $text)) {
+            return $all['royal_saffron'];
+        }
+        if (preg_match('/(fine dining|luxury|steakhouse|steak|wine|bar|cocktail|lounge|contemporary|michelin)/i', $text)) {
+            return $all['midnight_luxury'];
+        }
+        if (preg_match('/(vegan|vegetarian|salad|organic|green|farm|botanical|healthy|juice)/i', $text)) {
+            return $all['emerald_botanical'];
+        }
+        if (preg_match('/(seafood|fish|sushi|japanese|greek|mediterranean|coastal|oyster|poke)/i', $text)) {
+            return $all['coastal_azure'];
+        }
+
+        return $all['warm_tuscan'];
     }
 }

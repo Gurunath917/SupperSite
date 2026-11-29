@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function () {
     // Website Draft & Section Editor
     Route::get('/businesses/{business}/editor', [EditorController::class, 'index'])->name('editor.index');
     Route::post('/businesses/{business}/editor/generate', [EditorController::class, 'generate'])->name('editor.generate');
+    Route::post('/businesses/{business}/editor/theme', [EditorController::class, 'updateTheme'])->name('editor.theme');
     Route::post('/businesses/{business}/editor/section/{key}', [EditorController::class, 'updateSection'])->name('editor.updateSection');
     Route::post('/businesses/{business}/editor/regenerate/{key}', [EditorController::class, 'regenerateSection'])->name('editor.regenerateSection');
     Route::get('/businesses/{business}/preview', [EditorController::class, 'preview'])->name('editor.preview');

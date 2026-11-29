@@ -22,7 +22,7 @@ class PublishingService
      */
     public function publish(Business $business, User $user): PublishedSite
     {
-        $draft = $business->latestDraft;
+        $draft = $business->drafts()->first();
         if (!$draft || empty($draft->sections)) {
             // Auto-generate draft if not yet generated
             $draft = $this->generator->generateFullDraft($business);

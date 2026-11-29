@@ -24,8 +24,31 @@ class EditorController extends Controller
         $draft = $business->latestDraft;
         $verifiedFacts = $this->generator->getVerifiedFactPayload($business);
         $confirmedFactsCount = $business->confirmedFacts()->count();
+        $availableThemes = WebsiteGeneratorService::getAvailableThemes();
+        $galleryImages = $business->galleryImages()->get();
 
-        return view('editor.index', compact('business', 'draft', 'verifiedFacts', 'confirmedFactsCount'));
+        return view('editor.index', compact('business', 'draft', 'verifiedFacts', 'confirmedFactsCount', 'availableThemes', 'galleryImages'));
+    }
+
+    public function updateTheme(Request $request, Business $business)
+    {
+        $this->authorizeBusiness($business);
+
+        $draft = $business->latestDraft;
+        if (!$draft) {
+            $draft = $this->generator->generateFullDraft($business);
+        }
+
+        $themeId = $request->input('theme_id');
+        $allThemes = WebsiteGeneratorService::getAvailableThemes();
+
+        if (isset($allThemes[$themeId])) {
+            $draft->theme_config = $allThemes[$themeId];
+            $draft->save();
+            return back()->with('success', "Website color theme updated to '{$allThemes[$themeId]['name']}'!");
+        }
+
+        return back()->with('error', 'Selected theme is not valid.');
     }
 
     public function generate(Request $request, Business $business)

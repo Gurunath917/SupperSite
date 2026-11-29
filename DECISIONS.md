@@ -56,6 +56,28 @@ While the primary extraction engine leverages Google Gemini's structured JSON mo
 
 ---
 
+### 1.8 Curated Color Theme Architecture & Dynamic Design Engine
+To deliver instantly appealing, hospitality-grade websites that match different cuisine aesthetics:
+- We designed 5 high-converting curated color themes:
+  1. **Warm Tuscan:** Earthy amber (`#d97706`), terracotta, and warm cream—ideal for Italian trattorias and pizzerias.
+  2. **Royal Saffron & Ruby:** Vibrant crimson (`#e11d48`), warm gold, and saffron—tailored for Indian, Mexican, and vibrant spicy cuisines.
+  3. **Midnight Onyx & Champagne Gold:** Deep obsidian (`#090d16`), slate, and champagne gold (`#d4af37`)—luxury aesthetic for fine dining, steakhouses, and wine lounges.
+  4. **Emerald Botanical:** Forest emerald (`#059669`), fresh mint, and sage—designed for vegan, vegetarian, and farm-to-table cafes.
+  5. **Coastal Azure:** Deep ocean navy (`#0284c7`), Mediterranean sky blue, and warm sand—crafted for seafood, Greek, and sushi dining.
+- **Dynamic CSS Custom Property Engine:** Themes inject CSS variables into the published snapshot (`--theme-primary`, `--theme-primary-dark`, `--theme-accent`, `--theme-bg`, `--theme-card-bg`, `--theme-dark-sec`, fonts), ensuring full design flexibility with zero page rebuilds.
+- **Auto-Detection & 1-Click Switcher:** `WebsiteGeneratorService` auto-detects the ideal theme from the restaurant's name and cuisine, while the Section Editor provides a visual palette selector with live swatches and 1-click theme switching.
+
+---
+
+### 1.9 Dish Photo Attachments & Interactive Restaurant Experience
+- **Dish Photo Association:** Uploaded photos in Laravel public storage are automatically linked to menu items during generation and can be customized with 1-click URL copying in the Section Editor.
+- **Interactive Menu Suite:** Live category navigation tabs (`All Items`, `Starters`, `Mains`, etc.), instant client-side menu search, and interactive photo zoom lightboxes for dishes and gallery images.
+- **Real-Time Open/Closed Status:** Client-side status calculator showing live `🟢 Open Now` or `🔴 Closed Now · Opens 11:30 AM` badges based on verified operating hours.
+- **Interactive Reservation Suite:** Dynamic reservation modal with date/time pickers, party size, seating preferences, and one-click WhatsApp/phone direct booking.
+- **Mobile-First Sticky CTAs:** Responsive sticky bottom action bar on mobile screens (`Call Us` + `Reserve Table`).
+
+---
+
 ## 2. What Was Cut for the MVP
 
 1. **Visual Drag-and-Drop Page Builder:**  

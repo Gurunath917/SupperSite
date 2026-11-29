@@ -15,21 +15,23 @@
             </div>
             <h1 class="text-2xl font-bold text-slate-900 font-serif-display">Website Sections & Copy Generator</h1>
             <p class="text-xs text-slate-500 mt-1">
-                Grounded in <strong>{{ $confirmedFactsCount }} verified facts</strong>. Edit raw section JSON or ask AI to regenerate individual sections.
+                Grounded in <strong>{{ $confirmedFactsCount }} verified facts</strong>. Customize themes, attach dish photos, and edit section JSON.
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
             <a href="{{ route('editor.preview', $business) }}" target="_blank"
-               class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
-                👁️ Preview Draft
+               class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center space-x-1.5">
+                <span>👁️</span>
+                <span>Live Preview</span>
             </a>
 
             <!-- Full Draft Generation Trigger -->
             <form action="{{ route('editor.generate', $business) }}" method="POST" class="inline">
                 @csrf
-                <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition">
-                    ⚡ Regenerate Full Draft
+                <button type="submit" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition flex items-center space-x-1.5">
+                    <span>⚡</span>
+                    <span>Regenerate Full Draft</span>
                 </button>
             </form>
 
@@ -37,8 +39,9 @@
             <form action="{{ route('publish', $business) }}" method="POST" class="inline"
                   onsubmit="return confirm('Publish this website snapshot to /sites/{{ $business->slug }}? It will be publicly viewable immediately.')">
                 @csrf
-                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition">
-                    🚀 Approve & Publish Website
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/20 transition flex items-center space-x-1.5">
+                    <span>🚀</span>
+                    <span>Approve & Publish Website</span>
                 </button>
             </form>
         </div>
@@ -64,6 +67,74 @@
             </form>
         </div>
     @else
+        @php
+            $currentThemeId = $draft->theme_config['id'] ?? 'warm_tuscan';
+        @endphp
+
+        <!-- Curated Color Theme Selector Card -->
+        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xl">🎨</span>
+                        <h2 class="text-base font-bold text-slate-900 font-serif-display">Curated Color & Atmosphere Themes</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Hand-crafted, accessible palettes optimized for hospitality conversion. Select any theme to apply it instantly.
+                    </p>
+                </div>
+                <div class="text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-full border border-amber-200 self-start sm:self-auto">
+                    Active: {{ $draft->theme_config['name'] ?? 'Warm Tuscan' }}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 pt-1">
+                @foreach ($availableThemes as $tId => $theme)
+                    @php
+                        $isActive = ($tId === $currentThemeId);
+                    @endphp
+                    <div class="rounded-2xl border transition relative p-4 flex flex-col justify-between {{ $isActive ? 'border-amber-500 bg-amber-50/40 ring-2 ring-amber-400 shadow-sm' : 'border-slate-200 bg-slate-50/40 hover:border-slate-300 hover:bg-white' }}">
+                        @if ($isActive)
+                            <div class="absolute -top-2.5 right-3 bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+                                ✓ Active
+                            </div>
+                        @endif
+
+                        <div class="space-y-3">
+                            <!-- Swatches -->
+                            <div class="flex items-center space-x-1.5">
+                                <span class="w-6 h-6 rounded-full border border-black/10 shadow-sm" style="background-color: {{ $theme['primary_color'] }}" title="Primary: {{ $theme['primary_color'] }}"></span>
+                                <span class="w-6 h-6 rounded-full border border-black/10 shadow-sm" style="background-color: {{ $theme['dark_section'] }}" title="Dark: {{ $theme['dark_section'] }}"></span>
+                                <span class="w-6 h-6 rounded-full border border-black/10 shadow-sm" style="background-color: {{ $theme['accent_color'] }}" title="Accent: {{ $theme['accent_color'] }}"></span>
+                                <span class="w-6 h-6 rounded-full border border-black/10 shadow-sm" style="background-color: {{ $theme['background_color'] }}" title="Background"></span>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-900">{{ $theme['name'] }}</h4>
+                                <p class="text-[11px] text-slate-500 mt-1 leading-snug">{{ $theme['description'] }}</p>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 mt-auto">
+                            @if ($isActive)
+                                <span class="block text-center text-[11px] font-semibold text-amber-700 py-1.5 bg-amber-100/70 rounded-lg">
+                                    Current Theme
+                                </span>
+                            @else
+                                <form action="{{ route('editor.theme', $business) }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="theme_id" value="{{ $tId }}">
+                                    <button type="submit" class="w-full py-1.5 px-3 rounded-lg bg-white hover:bg-slate-900 hover:text-white border border-slate-300 text-slate-700 text-[11px] font-semibold transition shadow-2xs">
+                                        Apply Palette
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
         <!-- Section Editor Cards -->
         <div class="space-y-6">
             <div class="flex items-center justify-between text-xs text-slate-500 px-1">
@@ -75,7 +146,7 @@
                 $sectionMeta = [
                     'hero' => ['name' => 'Hero Banner', 'icon' => '🌟', 'desc' => 'Main headline, badge, subheadline, and primary call-to-actions.'],
                     'about' => ['name' => 'About & Story', 'icon' => '📖', 'desc' => 'Restaurant background, culinary story, and verified highlight bullet points.'],
-                    'menu' => ['name' => 'Menu & Offerings', 'icon' => '🍽️', 'desc' => 'Categorized menu items with prices, descriptions, and dietary badges.'],
+                    'menu' => ['name' => 'Menu & Offerings', 'icon' => '🍽️', 'desc' => 'Categorized menu items with prices, descriptions, dish photos, and dietary badges.'],
                     'hours_location' => ['name' => 'Hours & Location', 'icon' => '📍', 'desc' => 'Verified operating hours, address, phone number, and directions.'],
                     'gallery' => ['name' => 'Photo Gallery', 'icon' => '📸', 'desc' => 'Owner-uploaded photos served from Laravel public storage disk.'],
                     'contact' => ['name' => 'Contact & Booking', 'icon' => '✉️', 'desc' => 'Direct reservation details, inquiries, and booking instructions.'],
@@ -125,6 +196,51 @@
                         </form>
                     </div>
 
+                    @if ($secKey === 'menu')
+                        <!-- Dish Photo Attachment Helper & Image Tray -->
+                        <div class="bg-amber-50/40 p-5 border-b border-amber-100 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <div>
+                                    <div class="flex items-center space-x-1.5 text-xs font-bold text-slate-800">
+                                        <span>📷</span>
+                                        <span>Attach Dish Photos to Menu Items</span>
+                                    </div>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">
+                                        Click <strong>Copy URL</strong> on any photo below, then set <code class="bg-white px-1 py-0.5 rounded border border-amber-200 text-amber-800">"image": "..."</code> inside the menu JSON dish items.
+                                    </p>
+                                </div>
+                                <a href="{{ route('sources.index', $business) }}" class="text-[11px] text-amber-700 font-semibold hover:underline">
+                                    + Upload More Photos in Sources &rarr;
+                                </a>
+                            </div>
+
+                            @if ($galleryImages->isNotEmpty())
+                                <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 pt-1">
+                                    @foreach ($galleryImages as $img)
+                                        <div class="bg-white rounded-xl border border-amber-200/80 p-2 space-y-1.5 shadow-2xs group">
+                                            <div class="w-full h-20 rounded-lg overflow-hidden bg-slate-100 relative">
+                                                <img src="{{ $img->public_url }}" alt="{{ $img->title }}" class="w-full h-full object-cover">
+                                            </div>
+                                            <div class="text-[11px] font-medium text-slate-800 truncate" title="{{ $img->title }}">
+                                                {{ $img->title ?: 'Dish Photo' }}
+                                            </div>
+                                            <button type="button"
+                                                    onclick="copyPhotoUrl('{{ $img->public_url }}', this)"
+                                                    class="w-full py-1 text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition flex items-center justify-center space-x-1">
+                                                <span>📋</span>
+                                                <span>Copy URL</span>
+                                            </button>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="p-3 bg-white rounded-xl border border-dashed border-amber-200 text-center text-xs text-slate-500">
+                                    No photos uploaded yet. Upload JPG/PNG files in <a href="{{ route('sources.index', $business) }}" class="text-amber-700 font-semibold underline">Sources Hub</a> to assign photos to your dishes and gallery!
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+
                     <!-- JSON Editor Form -->
                     <div class="p-6 space-y-3">
                         <form action="{{ route('editor.updateSection', [$business, $secKey]) }}" method="POST">
@@ -134,12 +250,12 @@
                                     <span class="font-mono">JSON Configuration (Editable)</span>
                                     <span>Validate JSON formatting before saving</span>
                                 </div>
-                                <textarea name="section_json" rows="{{ min(16, max(6, count(explode("\n", json_encode($secData, JSON_PRETTY_PRINT))) + 1)) }}"
+                                <textarea name="section_json" rows="{{ min(18, max(6, count(explode("\n", json_encode($secData, JSON_PRETTY_PRINT))) + 1)) }}"
                                           class="w-full font-mono text-xs p-3.5 rounded-xl border border-slate-300 bg-slate-900 text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500">{{ json_encode($secData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) }}</textarea>
                             </div>
 
                             <div class="flex items-center justify-between pt-2">
-                                <span class="text-xs text-slate-400">Directly modify text, titles, or ordering</span>
+                                <span class="text-xs text-slate-400">Directly modify text, titles, dish photos, or categories</span>
                                 <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition shadow-sm">
                                     💾 Save {{ $meta['name'] }} Changes
                                 </button>
@@ -152,4 +268,22 @@
     @endif
 
 </div>
+
+<script>
+function copyPhotoUrl(url, btn) {
+    navigator.clipboard.writeText(url).then(function() {
+        const origText = btn.innerHTML;
+        btn.innerHTML = '<span>✓</span> <span>Copied!</span>';
+        btn.classList.remove('bg-slate-100', 'text-slate-700');
+        btn.classList.add('bg-emerald-600', 'text-white');
+        setTimeout(function() {
+            btn.innerHTML = origText;
+            btn.classList.remove('bg-emerald-600', 'text-white');
+            btn.classList.add('bg-slate-100', 'text-slate-700');
+        }, 1800);
+    }).catch(function(err) {
+        prompt('Copy Image URL:', url);
+    });
+}
+</script>
 @endsection
