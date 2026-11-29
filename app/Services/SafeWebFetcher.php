@@ -27,6 +27,8 @@ class SafeWebFetcher
 
     public function __construct(?Client $client = null)
     {
+        $caBundle = file_exists(base_path('cacert.pem')) ? base_path('cacert.pem') : true;
+
         $this->client = $client ?? new Client([
             RequestOptions::TIMEOUT => 12.0,
             RequestOptions::CONNECT_TIMEOUT => 6.0,
@@ -35,7 +37,7 @@ class SafeWebFetcher
                 'User-Agent' => 'SupperSiteAI-Bot/1.0 (+http://127.0.0.1:8000; public business research)',
                 'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
             ],
-            RequestOptions::VERIFY => true,
+            RequestOptions::VERIFY => $caBundle,
         ]);
     }
 

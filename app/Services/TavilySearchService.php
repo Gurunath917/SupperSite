@@ -18,7 +18,45 @@ class TavilySearchService
         $this->apiKey = $apiKey ?? Config::get('services.tavily.api_key');
         $this->client = $client ?? new Client([
             RequestOptions::TIMEOUT => 15.0,
+            RequestOptions::VERIFY => $this->resolveSslVerifyOption(),
         ]);
+    }
+
+    /**
+     * Resolve SSL verification option to prevent Windows cURL error 60.
+     */
+    protected function resolveSslVerifyOption(): bool|string
+    {
+        // 1. Explicit environment toggle if defined
+        $envVerify = env('CURL_SSL_VERIFY');
+        if ($envVerify !== null) {
+            return filter_var($envVerify, FILTER_VALIDATE_BOOLEAN);
+        }
+
+        // 2. Local project CA bundle
+        $localCa = base_path('cacert.pem');
+        if (file_exists($localCa)) {
+            return $localCa;
+        }
+
+        // 3. System php.ini CA configuration
+        if (!empty(ini_get('curl.cainfo')) && file_exists(ini_get('curl.cainfo'))) {
+            return true;
+        }
+
+        // 4. Known Windows Git CA bundles
+        $knownBundles = [
+            'C:\\Program Files\\Git\\mingw64\\etc\\ssl\\certs\\ca-bundle.crt',
+            'C:\\Program Files\\Git\\usr\\ssl\\certs\\ca-bundle.crt',
+        ];
+        foreach ($knownBundles as $bundle) {
+            if (file_exists($bundle)) {
+                return $bundle;
+            }
+        }
+
+        // 5. Fallback for local development environments on Windows
+        return app()->environment('production') ? true : false;
     }
 
     public function isConfigured(): bool

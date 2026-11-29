@@ -18,8 +18,11 @@ class GeminiService
     {
         $this->apiKey = $apiKey ?? Config::get('services.gemini.api_key');
         $this->model = $model ?? Config::get('services.gemini.model', 'gemini-2.5-flash');
+        $caBundle = file_exists(base_path('cacert.pem')) ? base_path('cacert.pem') : true;
+
         $this->client = $client ?? new Client([
             RequestOptions::TIMEOUT => 45.0,
+            RequestOptions::VERIFY => $caBundle,
         ]);
     }
 
