@@ -94,16 +94,21 @@
                             </a>
                         </div>
                         @if ($b->status === 'published')
-                            <div class="flex items-center space-x-1.5">
-                                <a href="{{ route('sites.show', $b->slug) }}" target="_blank" class="flex-1 text-center py-1.5 px-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition truncate">
-                                    🌐 View Public Site (/sites/{{ $b->slug }}) &rarr;
+                            <div class="space-y-1.5">
+                                <div class="flex items-center space-x-1.5">
+                                    <a href="{{ route('sites.show', $b->slug) }}" target="_blank" class="flex-1 text-center py-1.5 px-3 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition truncate">
+                                        🌐 View Public Site (/sites/{{ $b->slug }}) &rarr;
+                                    </a>
+                                    <form action="{{ route('unpublish', $b) }}" method="POST" onsubmit="return confirm('Unpublish {{ addslashes($b->name) }}? The public site will be taken offline.');" class="inline">
+                                        @csrf
+                                        <button type="submit" class="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 border border-slate-200 text-xs font-semibold transition" title="Unpublish this website back to draft">
+                                            Unpublish
+                                        </button>
+                                    </form>
+                                </div>
+                                <a href="https://gurunath917.github.io/SupperSite/sites/{{ $b->slug }}/" target="_blank" class="w-full text-center py-1.5 px-3 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition flex items-center justify-center space-x-1 truncate" title="Open live website on public internet (GitHub Pages)">
+                                    <span>🌍 Live Public URL ↗</span>
                                 </a>
-                                <form action="{{ route('unpublish', $b) }}" method="POST" onsubmit="return confirm('Unpublish {{ addslashes($b->name) }}? The public site will be taken offline.');" class="inline">
-                                    @csrf
-                                    <button type="submit" class="py-1.5 px-2.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 text-slate-600 border border-slate-200 text-xs font-semibold transition" title="Unpublish this website back to draft">
-                                        Unpublish
-                                    </button>
-                                </form>
                             </div>
                         @else
                             <form action="{{ route('businesses.destroy', $b) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this drafted business ({{ addslashes($b->name) }})? All its draft data will be permanently removed.');" class="block">

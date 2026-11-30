@@ -14,7 +14,12 @@
                     @if ($business->status === 'published')
                         <a href="{{ route('sites.show', $business->slug) }}" target="_blank"
                            class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 hover:bg-emerald-200 transition">
-                            🌐 Live at /sites/{{ $business->slug }} &rarr;
+                            🌐 Local /sites/{{ $business->slug }} &rarr;
+                        </a>
+                        <a href="https://gurunath917.github.io/SupperSite/sites/{{ $business->slug }}/" target="_blank"
+                           class="inline-flex items-center text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200 hover:bg-amber-200 transition"
+                           title="View on live public internet (GitHub Pages)">
+                            🌍 Live Public URL ↗
                         </a>
                         <form action="{{ route('unpublish', $business) }}" method="POST" class="inline" onsubmit="return confirm('Unpublish this website? It will be taken offline from /sites/{{ $business->slug }} immediately.');">
                             @csrf

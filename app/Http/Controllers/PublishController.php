@@ -33,11 +33,13 @@ class PublishController extends Controller
         try {
             if (!app()->environment('testing')) {
                 \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+                $this->triggerBackgroundAutoDeploy();
             }
         } catch (\Throwable $e) {
             // Non-blocking static sync
         }
 
+        $publicUrl = "https://gurunath917.github.io/SupperSite/sites/{$business->slug}/";
         return redirect()->route('businesses.show', $business)->with('success', "Congratulations! Your website has been published to /sites/{$business->slug}");
     }
 
@@ -53,6 +55,7 @@ class PublishController extends Controller
         try {
             if (!app()->environment('testing')) {
                 \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+                $this->triggerBackgroundAutoDeploy();
             }
         } catch (\Throwable $e) {
         }
@@ -77,6 +80,7 @@ class PublishController extends Controller
             try {
                 if (!app()->environment('testing')) {
                     \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+                    $this->triggerBackgroundAutoDeploy();
                 }
             } catch (\Throwable $e) {
             }
@@ -172,5 +176,32 @@ class PublishController extends Controller
         $isPreview = false;
 
         return view('public.site', compact('published', 'businessData', 'sections', 'theme', 'verifiedFacts', 'publishedAt', 'isPreview'));
+    }
+
+    /**
+     * Trigger background auto-deployment to GitHub Pages (non-blocking detached process).
+     */
+    protected function triggerBackgroundAutoDeploy(): void
+    {
+        try {
+            if (app()->environment('testing')) {
+                return;
+            }
+
+            if (PHP_OS_FAMILY === 'Windows') {
+                $script = base_path('auto-deploy-gh-pages.bat');
+                if (file_exists($script)) {
+                    $cmd = 'powershell -WindowStyle Hidden -Command "Start-Process -WindowStyle Hidden -FilePath cmd.exe -ArgumentList \'/c call \\\"' . addslashes($script) . '\\\"\'"';
+                    pclose(popen($cmd, 'r'));
+                }
+            } else {
+                $script = base_path('auto-deploy-gh-pages.sh');
+                if (file_exists($script)) {
+                    pclose(popen('./auto-deploy-gh-pages.sh > /dev/null 2>&1 &', 'r'));
+                }
+            }
+        } catch (\Throwable $e) {
+            // Silently ignore deployment background errors
+        }
     }
 }

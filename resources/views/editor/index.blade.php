@@ -60,6 +60,14 @@
             </form>
 
             @if ($business->status === 'published')
+                <!-- Live Public URL Button -->
+                <a href="https://gurunath917.github.io/SupperSite/sites/{{ $business->slug }}/" target="_blank"
+                   class="px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition flex items-center space-x-1.5"
+                   title="View on live public internet (GitHub Pages)">
+                    <span>🌍</span>
+                    <span>Live Public URL ↗</span>
+                </a>
+
                 <!-- Unpublish Button -->
                 <form action="{{ route('unpublish', $business) }}" method="POST" class="inline"
                       onsubmit="return confirm('Unpublish this website? It will be taken offline from /sites/{{ $business->slug }} immediately.')">
