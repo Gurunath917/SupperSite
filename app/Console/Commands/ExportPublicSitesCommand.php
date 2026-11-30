@@ -14,6 +14,7 @@ class ExportPublicSitesCommand extends Command
 
     public function handle(): int
     {
+        @set_time_limit(180);
         $destOption = $this->option('dest');
         $dest = base_path($destOption);
 
@@ -265,7 +266,7 @@ class ExportPublicSitesCommand extends Command
             }
 
             if ($ext === 'png') {
-                imagepng($img, $dst, 8);
+                imagepng($img, $dst, 1);
             } elseif (in_array($ext, ['jpg', 'jpeg'])) {
                 imagejpeg($img, $dst, 82);
             } elseif ($ext === 'webp') {

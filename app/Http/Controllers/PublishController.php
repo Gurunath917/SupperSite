@@ -23,6 +23,7 @@ class PublishController extends Controller
 
     public function publish(Business $business)
     {
+        @set_time_limit(180);
         if ($business->user_id !== Auth::id()) {
             abort(403);
         }
@@ -42,6 +43,7 @@ class PublishController extends Controller
 
     public function unpublish(Business $business)
     {
+        @set_time_limit(180);
         if ($business->user_id !== Auth::id()) {
             abort(403);
         }
