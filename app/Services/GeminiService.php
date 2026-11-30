@@ -21,7 +21,8 @@ class GeminiService
         $caBundle = file_exists(base_path('cacert.pem')) ? base_path('cacert.pem') : true;
 
         $this->client = $client ?? new Client([
-            RequestOptions::TIMEOUT => 45.0,
+            RequestOptions::TIMEOUT => 20.0,
+            RequestOptions::CONNECT_TIMEOUT => 8.0,
             RequestOptions::VERIFY => $caBundle,
         ]);
     }

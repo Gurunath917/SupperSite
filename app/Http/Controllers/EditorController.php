@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Business;
 use App\Models\SiteDraft;
+use App\Models\Source;
+use App\Services\FactExtractionService;
 use App\Services\SourceIngestionService;
 use App\Services\WebsiteGeneratorService;
 use Illuminate\Http\Request;
@@ -13,11 +15,16 @@ class EditorController extends Controller
 {
     protected WebsiteGeneratorService $generator;
     protected SourceIngestionService $ingestionService;
+    protected FactExtractionService $factService;
 
-    public function __construct(WebsiteGeneratorService $generator, SourceIngestionService $ingestionService)
-    {
+    public function __construct(
+        WebsiteGeneratorService $generator,
+        SourceIngestionService $ingestionService,
+        FactExtractionService $factService
+    ) {
         $this->generator = $generator;
         $this->ingestionService = $ingestionService;
+        $this->factService = $factService;
     }
 
     public function index(Business $business)
@@ -56,7 +63,29 @@ class EditorController extends Controller
 
     public function generate(Request $request, Business $business)
     {
+        @set_time_limit(120);
         $this->authorizeBusiness($business);
+
+        // Auto-heal: If any confirmed menu items have empty descriptions, refresh them directly from parsed sources
+        $needsDescRefresh = $business->facts()
+            ->where('field_name', 'menu_item')
+            ->get()
+            ->contains(function ($f) {
+                $dec = json_decode($f->fact_value, true);
+                return empty($dec['description']);
+            });
+
+        if ($needsDescRefresh) {
+            $parsedSources = $business->sources()
+                ->where('is_selected', true)
+                ->where('status', Source::STATUS_PARSED)
+                ->whereNotNull('raw_content')
+                ->get();
+
+            foreach ($parsedSources as $src) {
+                $this->factService->extractFromSource($src);
+            }
+        }
 
         $customNotes = $request->input('notes');
         $draft = $this->generator->generateFullDraft($business, $customNotes);
@@ -90,6 +119,7 @@ class EditorController extends Controller
 
     public function regenerateSection(Request $request, Business $business, string $sectionKey)
     {
+        @set_time_limit(120);
         $this->authorizeBusiness($business);
 
         $draft = $business->latestDraft;

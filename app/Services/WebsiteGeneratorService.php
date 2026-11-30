@@ -89,6 +89,7 @@ class WebsiteGeneratorService
      */
     public function generateFullDraft(Business $business, ?string $customNotes = null): SiteDraft
     {
+        @set_time_limit(120);
         $verified = $this->getVerifiedFactPayload($business);
 
         $sections = null;
@@ -134,6 +135,7 @@ class WebsiteGeneratorService
      */
     public function regenerateSection(SiteDraft $draft, string $sectionKey, ?string $instructions = null): SiteDraft
     {
+        @set_time_limit(120);
         $business = $draft->business;
         $verified = $this->getVerifiedFactPayload($business);
         $currentSections = $draft->sections ?? [];

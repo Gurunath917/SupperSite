@@ -65,6 +65,8 @@ class FactExtractionService
      */
     public function extractFromSource(Source $source): array
     {
+        @set_time_limit(120);
+
         $content = trim($source->raw_content ?? '');
         if (empty($content)) {
             return [];
@@ -97,18 +99,50 @@ class FactExtractionService
                 ->where('fact_value', $item['fact_value'])
                 ->first();
 
-            if (!$existing) {
-                $fact = Fact::create([
-                    'business_id' => $source->business_id,
-                    'source_id' => $source->id,
-                    'field_name' => $item['field_name'],
-                    'fact_value' => $item['fact_value'],
-                    'evidence_excerpt' => $item['evidence_excerpt'] ?? null,
-                    'confidence_score' => $item['confidence_score'] ?? 0.85,
-                    'status' => Fact::STATUS_PROPOSED, // Scraped facts start as proposed!
-                ]);
-                $createdFacts[] = $fact;
+            if ($existing) {
+                $createdFacts[] = $existing;
+                continue;
             }
+
+            // For menu_item: Check if a fact already exists for this dish from this source
+            if ($item['field_name'] === 'menu_item') {
+                $newItemData = json_decode($item['fact_value'], true);
+                $dishName = $newItemData['name'] ?? '';
+
+                if (!empty($dishName)) {
+                    $existingDishFact = Fact::where('business_id', $source->business_id)
+                        ->where('source_id', $source->id)
+                        ->where('field_name', 'menu_item')
+                        ->get()
+                        ->first(function ($f) use ($dishName) {
+                            $dec = json_decode($f->fact_value, true);
+                            return isset($dec['name']) && strcasecmp(trim($dec['name']), trim($dishName)) === 0;
+                        });
+
+                    if ($existingDishFact) {
+                        // Enrich the existing fact with the new extracted description, category, and dietary tags
+                        $existingDishFact->fact_value = $item['fact_value'];
+                        if (!empty($item['evidence_excerpt'])) {
+                            $existingDishFact->evidence_excerpt = $item['evidence_excerpt'];
+                        }
+                        $existingDishFact->save();
+                        $createdFacts[] = $existingDishFact;
+                        continue;
+                    }
+                }
+            }
+
+            // Create new proposed fact
+            $fact = Fact::create([
+                'business_id' => $source->business_id,
+                'source_id' => $source->id,
+                'field_name' => $item['field_name'],
+                'fact_value' => $item['fact_value'],
+                'evidence_excerpt' => $item['evidence_excerpt'] ?? null,
+                'confidence_score' => $item['confidence_score'] ?? 0.85,
+                'status' => Fact::STATUS_PROPOSED,
+            ]);
+            $createdFacts[] = $fact;
         }
 
         return $createdFacts;
