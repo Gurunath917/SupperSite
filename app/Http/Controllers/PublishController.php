@@ -29,6 +29,12 @@ class PublishController extends Controller
 
         $published = $this->publishingService->publish($business, Auth::user());
 
+        try {
+            \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+        } catch (\Throwable $e) {
+            // Non-blocking static sync
+        }
+
         return redirect()->route('businesses.show', $business)->with('success', "Congratulations! Your website has been published to /sites/{$business->slug}");
     }
 
@@ -39,6 +45,11 @@ class PublishController extends Controller
         }
 
         $this->publishingService->unpublish($business);
+
+        try {
+            \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+        } catch (\Throwable $e) {
+        }
 
         return back()->with('info', "Website '/sites/{$business->slug}' has been unpublished. It is no longer publicly viewable.");
     }
@@ -57,6 +68,10 @@ class PublishController extends Controller
 
         try {
             $newSlug = $this->publishingService->updateSlug($business, $request->input('slug'));
+            try {
+                \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+            } catch (\Throwable $e) {
+            }
             return back()->with('success', "Website URL slug successfully updated to /sites/{$newSlug}");
         } catch (InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
