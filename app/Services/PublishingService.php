@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Business;
 use App\Models\PublishedSite;
 use App\Models\User;
+use Illuminate\Support\Str;
 use Exception;
 
 class PublishingService
@@ -64,5 +65,48 @@ class PublishingService
         $business->save();
 
         return $published;
+    }
+
+    /**
+     * Unpublish a website: remove published snapshot and set business status back to draft.
+     */
+    public function unpublish(Business $business): void
+    {
+        PublishedSite::where('business_id', $business->id)->delete();
+        $business->status = 'draft';
+        $business->save();
+    }
+
+    /**
+     * Update the public URL slug of a business and its published site snapshot.
+     */
+    public function updateSlug(Business $business, string $newSlug): string
+    {
+        $cleanSlug = Str::slug($newSlug);
+        if (empty($cleanSlug)) {
+            throw new \InvalidArgumentException('The URL slug cannot be empty.');
+        }
+
+        $exists = Business::where('slug', $cleanSlug)->where('id', '!=', $business->id)->exists();
+        if ($exists) {
+            throw new \InvalidArgumentException("The URL slug '{$cleanSlug}' is already taken by another business. Please choose another.");
+        }
+
+        $business->slug = $cleanSlug;
+        $business->save();
+
+        // If site is published, update the slug on published_sites record as well
+        $published = PublishedSite::where('business_id', $business->id)->first();
+        if ($published) {
+            $published->slug = $cleanSlug;
+            $snapshot = $published->snapshot_data;
+            if (is_array($snapshot) && isset($snapshot['business'])) {
+                $snapshot['business']['slug'] = $cleanSlug;
+                $published->snapshot_data = $snapshot;
+            }
+            $published->save();
+        }
+
+        return $cleanSlug;
     }
 }

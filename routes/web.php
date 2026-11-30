@@ -79,6 +79,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/businesses/{business}/editor/regenerate/{key}', [EditorController::class, 'regenerateSection'])->name('editor.regenerateSection');
     Route::get('/businesses/{business}/preview', [EditorController::class, 'preview'])->name('editor.preview');
 
-    // Publication
+    // Publication & Public URL Management
     Route::post('/businesses/{business}/publish', [PublishController::class, 'publish'])->name('publish');
+    Route::post('/businesses/{business}/unpublish', [PublishController::class, 'unpublish'])->name('unpublish');
+    Route::post('/businesses/{business}/slug', [PublishController::class, 'updateSlug'])->name('businesses.updateSlug');
+    Route::get('/businesses/{business}/export', [PublishController::class, 'export'])->name('businesses.export');
 });
