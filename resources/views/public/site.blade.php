@@ -737,10 +737,9 @@
                 &copy; {{ date('Y') }} {{ e($bizName) }}. All rights reserved.
             </div>
             <div class="flex items-center space-x-2 text-slate-500">
-                <span>Verified Snapshot · Powered by</span>
-                <a href="{{ route('home') }}" class="font-semibold text-amber-400 hover:underline">SupperSite AI</a>
+                <span>Official Hospitality Website</span>
                 @if (!empty($publishedAt))
-                    <span>· Published {{ \Carbon\Carbon::parse($publishedAt)->format('M j, Y') }}</span>
+                    <span>· Updated {{ \Carbon\Carbon::parse($publishedAt)->format('M j, Y') }}</span>
                 @endif
             </div>
         </div>

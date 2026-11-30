@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\File;
 class ExportPublicSitesCommand extends Command
 {
     protected $signature = 'sites:export-static {--dest=docs : Destination directory for exported sites}';
-    protected $description = 'Export all published website snapshots to static HTML for free GitHub Pages hosting';
+    protected $description = 'Export all published website snapshots and assets to static HTML for free GitHub Pages hosting';
 
     public function handle(): int
     {
@@ -22,13 +22,30 @@ class ExportPublicSitesCommand extends Command
         File::ensureDirectoryExists($dest);
         File::ensureDirectoryExists("{$dest}/sites");
 
-        // Touch .nojekyll so GitHub Pages serves all assets directly without Jekyll processing
+        // 2. Touch .nojekyll so GitHub Pages serves raw files without Jekyll processing
         File::put("{$dest}/.nojekyll", '');
 
-        $publishedSites = PublishedSite::with('business')->get();
+        // 3. Copy uploaded business images from storage/app/public/businesses to docs/storage/businesses
+        $storageSource = storage_path('app/public/businesses');
+        $storageDest = "{$dest}/storage/businesses";
+        if (File::exists($storageSource)) {
+            File::ensureDirectoryExists($storageDest);
+            $this->copyOptimizedImages($storageSource, $storageDest);
+            $this->info("✓ Copied and web-optimized images to {$storageDest}");
+        }
+
+        // 4. Fetch only genuine published sites (exclude automated test slugs)
+        $publishedSites = PublishedSite::with('business')
+            ->where('slug', 'not like', 'test-%')
+            ->where('slug', 'not like', '%test%')
+            ->where('slug', 'not like', 'sunset-grill%')
+            ->where('slug', 'not like', 'original-pasta-house%')
+            ->where('slug', 'not like', 'pizzaria-bella%')
+            ->where('slug', 'not like', 'coastal-seafood%')
+            ->get();
 
         if ($publishedSites->isEmpty()) {
-            $this->warn('No published sites found to export.');
+            $this->warn('No genuine published sites found to export.');
             File::put("{$dest}/index.html", $this->generateDirectoryHtml([]));
             File::put("{$dest}/404.html", $this->generate404Html());
             return Command::SUCCESS;
@@ -53,7 +70,7 @@ class ExportPublicSitesCommand extends Command
             $publishedAt = $published->published_at;
             $isPreview = false;
 
-            $html = view('public.site', compact(
+            $rawHtml = view('public.site', compact(
                 'published',
                 'businessData',
                 'sections',
@@ -63,38 +80,46 @@ class ExportPublicSitesCommand extends Command
                 'isPreview'
             ))->render();
 
-            // Write to docs/sites/{slug}/index.html
+            // Depth 2 for docs/sites/{slug}/index.html -> needs ../../storage/
+            $htmlDepth2 = $this->rewriteImageUrls($rawHtml, '../../storage/');
             File::ensureDirectoryExists("{$dest}/sites/{$slug}");
-            File::put("{$dest}/sites/{$slug}/index.html", $html);
+            File::put("{$dest}/sites/{$slug}/index.html", $htmlDepth2);
 
-            // Also write to docs/{slug}/index.html for clean shorthand URLs
+            // Depth 1 for docs/{slug}/index.html -> needs ../storage/
+            $htmlDepth1 = $this->rewriteImageUrls($rawHtml, '../storage/');
             File::ensureDirectoryExists("{$dest}/{$slug}");
-            File::put("{$dest}/{$slug}/index.html", $html);
+            File::put("{$dest}/{$slug}/index.html", $htmlDepth1);
 
-            // Also write simplified name alias (e.g. hotel-maratha-darbar, dakshin-bhavan)
+            // Clean shorthand name alias (e.g. hotel-maratha-darbar, dakshin-bhavan)
             $cleanNameSlug = \Illuminate\Support\Str::slug($businessData['name']);
             if (!empty($cleanNameSlug) && $cleanNameSlug !== $slug) {
                 File::ensureDirectoryExists("{$dest}/sites/{$cleanNameSlug}");
-                File::put("{$dest}/sites/{$cleanNameSlug}/index.html", $html);
+                File::put("{$dest}/sites/{$cleanNameSlug}/index.html", $htmlDepth2);
                 File::ensureDirectoryExists("{$dest}/{$cleanNameSlug}");
-                File::put("{$dest}/{$cleanNameSlug}/index.html", $html);
+                File::put("{$dest}/{$cleanNameSlug}/index.html", $htmlDepth1);
                 $this->info("  ↳ Created clean alias: /sites/{$cleanNameSlug}/");
             }
 
             $this->info("✓ Exported: {$businessData['name']} -> /sites/{$slug}/");
+
+            // Hero image or first dish image for portal card
+            $heroImage = $sections['hero']['background_image'] ?? ($sections['hero']['hero_image'] ?? '');
+            if (!empty($heroImage)) {
+                $heroImage = $this->rewriteImageUrls($heroImage, './storage/');
+            }
 
             $exportedList[] = [
                 'name' => $businessData['name'],
                 'city' => $businessData['city'] ?? '',
                 'category' => $businessData['category'] ?? 'Restaurant & Cafe',
                 'slug' => $slug,
+                'clean_slug' => $cleanNameSlug,
                 'tagline' => $sections['hero']['subheadline'] ?? 'Authentic flavors, verified ingredients, unforgettable dining.',
-                'headline' => $sections['hero']['headline'] ?? $businessData['name'],
                 'theme' => $theme['name'] ?? 'Warm Tuscan',
                 'primary' => $theme['primary_color'] ?? '#d97706',
                 'phone' => $sections['hours_location']['phone'] ?? '',
                 'address' => $sections['hours_location']['address'] ?? ($businessData['city'] ?? ''),
-                'version' => $published->version,
+                'image' => $heroImage,
                 'published_at' => $published->published_at?->format('M d, Y') ?? 'Recently',
             ];
         }
@@ -114,6 +139,107 @@ class ExportPublicSitesCommand extends Command
         return Command::SUCCESS;
     }
 
+    /**
+     * Rewrite localhost/absolute storage URLs to relative storage paths.
+     */
+    protected function rewriteImageUrls(string $html, string $replacementPrefix): string
+    {
+        return preg_replace(
+            '#(?:https?://(?:127\.0\.0\.1|localhost)(?::\d+)?/storage/|/(?:storage/)|(?<![.\w])storage/)#',
+            $replacementPrefix,
+            $html
+        );
+    }
+
+    /**
+     * Copy business images and optimize web resolution/file size using GD.
+     */
+    protected function copyOptimizedImages(string $sourceDir, string $targetDir): void
+    {
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($sourceDir, \RecursiveDirectoryIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+
+        foreach ($iterator as $item) {
+            $subPath = $iterator->getSubPathName();
+            $targetPath = $targetDir . DIRECTORY_SEPARATOR . $subPath;
+
+            if ($item->isDir()) {
+                File::ensureDirectoryExists($targetPath);
+            } else {
+                $ext = strtolower($item->getExtension());
+                if (in_array($ext, ['png', 'jpg', 'jpeg', 'webp'])) {
+                    if (File::exists($targetPath) && File::size($targetPath) > 0) {
+                        continue;
+                    }
+
+                    File::ensureDirectoryExists(dirname($targetPath));
+
+                    // Resize very large camera images (>600KB) to 1600px max width/height
+                    if ($item->getSize() > 600 * 1024 && extension_loaded('gd')) {
+                        $this->optimizeImage($item->getPathname(), $targetPath, $ext);
+                    } else {
+                        File::copy($item->getPathname(), $targetPath);
+                    }
+                }
+            }
+        }
+    }
+
+    protected function optimizeImage(string $src, string $dst, string $ext): void
+    {
+        try {
+            $img = null;
+            if ($ext === 'png') {
+                $img = @imagecreatefrompng($src);
+            } elseif (in_array($ext, ['jpg', 'jpeg'])) {
+                $img = @imagecreatefromjpeg($src);
+            } elseif ($ext === 'webp') {
+                $img = @imagecreatefromwebp($src);
+            }
+
+            if (!$img) {
+                File::copy($src, $dst);
+                return;
+            }
+
+            $w = imagesx($img);
+            $h = imagesy($img);
+            $maxDim = 1600;
+
+            if ($w > $maxDim || $h > $maxDim) {
+                $scale = min($maxDim / $w, $maxDim / $h);
+                $newW = (int)($w * $scale);
+                $newH = (int)($h * $scale);
+                $resized = imagecreatetruecolor($newW, $newH);
+
+                if ($ext === 'png') {
+                    imagealphablending($resized, false);
+                    imagesavealpha($resized, true);
+                }
+
+                imagecopyresampled($resized, $img, 0, 0, 0, 0, $newW, $newH, $w, $h);
+                imagedestroy($img);
+                $img = $resized;
+            }
+
+            if ($ext === 'png') {
+                imagepng($img, $dst, 8);
+            } elseif (in_array($ext, ['jpg', 'jpeg'])) {
+                imagejpeg($img, $dst, 82);
+            } elseif ($ext === 'webp') {
+                imagewebp($img, $dst, 82);
+            } else {
+                File::copy($src, $dst);
+            }
+
+            imagedestroy($img);
+        } catch (\Throwable $e) {
+            File::copy($src, $dst);
+        }
+    }
+
     protected function generateDirectoryHtml(array $sites): string
     {
         $siteCards = '';
@@ -123,49 +249,63 @@ class ExportPublicSitesCommand extends Command
             $category = htmlspecialchars($s['category']);
             $tagline = htmlspecialchars($s['tagline']);
             $slug = htmlspecialchars($s['slug']);
+            $cleanSlug = htmlspecialchars($s['clean_slug'] ?: $s['slug']);
             $themeName = htmlspecialchars($s['theme']);
             $color = htmlspecialchars($s['primary']);
             $phone = htmlspecialchars($s['phone']);
             $address = htmlspecialchars($s['address']);
             $publishedAt = htmlspecialchars($s['published_at']);
+            $img = $s['image'] ?? '';
+
+            $imgHtml = !empty($img) ? <<<HTML
+                <div class="h-44 w-full overflow-hidden bg-slate-900 relative">
+                    <img src="{$img}" alt="{$name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+                    <span class="absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-full bg-white/90 text-slate-800 backdrop-blur-sm shadow-sm">
+                        {$city}
+                    </span>
+                </div>
+HTML : '';
 
             $siteCards .= <<<HTML
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between group">
-                <div class="p-7 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <span class="inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
-                            Live & Verified
-                        </span>
-                        <span class="text-[11px] font-semibold text-slate-400">{$city}</span>
-                    </div>
+                <div>
+                    {$imgHtml}
+                    <div class="p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1.5 animate-pulse"></span>
+                                Verified & Official
+                            </span>
+                            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-100">{$category}</span>
+                        </div>
 
-                    <div class="space-y-1.5">
-                        <h3 class="text-2xl font-bold text-slate-900 group-hover:text-amber-600 transition-colors font-serif">
-                            {$name}
-                        </h3>
-                        <p class="text-xs font-semibold text-amber-700">{$category}</p>
-                        <p class="text-xs text-slate-500 leading-relaxed pt-1 line-clamp-2">
-                            {$tagline}
-                        </p>
-                    </div>
+                        <div class="space-y-1">
+                            <h3 class="text-2xl font-bold text-slate-900 group-hover:text-amber-600 transition-colors font-serif">
+                                {$name}
+                            </h3>
+                            <p class="text-xs text-slate-500 leading-relaxed line-clamp-2">
+                                {$tagline}
+                            </p>
+                        </div>
 
-                    <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
-                        {$this->formatDetailRow('📍', $address)}
-                        {$this->formatDetailRow('📞', $phone)}
-                        <div class="flex items-center space-x-1.5 pt-1 text-[10px] text-slate-400">
-                            <span>🎨 Theme: {$themeName}</span>
-                            <span>·</span>
-                            <span>Updated {$publishedAt}</span>
+                        <div class="pt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-1">
+                            {$this->formatDetailRow('📍', $address)}
+                            {$this->formatDetailRow('📞', $phone)}
+                            <div class="flex items-center space-x-1.5 pt-1 text-[10px] text-slate-400">
+                                <span>🎨 Theme: {$themeName}</span>
+                                <span>·</span>
+                                <span>Updated {$publishedAt}</span>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="p-5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <a href="./sites/{$slug}/" class="flex-1 text-center py-2.5 px-4 rounded-xl text-xs font-bold text-white transition shadow-sm hover:opacity-95" style="background-color: {$color};">
+                    <a href="./sites/{$cleanSlug}/" class="flex-1 text-center py-2.5 px-4 rounded-xl text-xs font-bold text-white transition shadow-sm hover:opacity-95" style="background-color: {$color};">
                         Visit Official Website &rarr;
                     </a>
-                    <a href="./sites/{$slug}/" target="_blank" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs" title="Open in new tab">
+                    <a href="./sites/{$cleanSlug}/" target="_blank" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs" title="Open in new tab">
                         ↗
                     </a>
                 </div>
@@ -181,7 +321,7 @@ HTML;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SupperSite AI — Live Published Websites Directory</title>
+    <title>SupperSite — Live Official Hospitality Websites</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,13 +341,13 @@ HTML;
                     🍽️
                 </div>
                 <div>
-                    <h1 class="text-lg font-extrabold text-slate-900 leading-none">SupperSite AI</h1>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Published Websites Showcase</p>
+                    <h1 class="text-lg font-extrabold text-slate-900 leading-none">SupperSite</h1>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Live Hospitality Websites Showcase</p>
                 </div>
             </div>
             <div class="flex items-center space-x-3 text-xs">
                 <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold border border-emerald-200">
-                    {$count} Published Websites
+                    {$count} Official Websites
                 </span>
                 <a href="https://github.com/Gurunath917/SupperSite" target="_blank" class="px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold transition">
                     GitHub Repo ↗
@@ -220,15 +360,15 @@ HTML;
     <main class="max-w-7xl mx-auto px-6 py-12 flex-1 w-full space-y-12">
         <div class="text-center max-w-2xl mx-auto space-y-4">
             <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-semibold">
-                <span>✨ 100% Free Public Hosting</span>
+                <span>✨ Verified Hospitality Directory</span>
                 <span>·</span>
-                <span>GitHub Pages Global CDN</span>
+                <span>Hosted on GitHub Pages</span>
             </div>
             <h2 class="text-4xl md:text-5xl font-black text-slate-900 tracking-tight font-serif">
-                Discover Verified Hospitality Websites
+                Official Restaurant & Cafe Websites
             </h2>
             <p class="text-sm md:text-base text-slate-600 leading-relaxed">
-                Hand-crafted, fact-verified websites generated from actual restaurant menus, operating hours, and photo sources.
+                Hand-crafted websites featuring authentic menus, verified prices, operating hours, and photo galleries.
             </p>
         </div>
 
@@ -241,8 +381,8 @@ HTML;
     <!-- Footer -->
     <footer class="border-t border-slate-200 bg-white py-8 text-center text-xs text-slate-500">
         <div class="max-w-7xl mx-auto px-6 space-y-2">
-            <p class="font-semibold text-slate-700">Powered by SupperSite AI</p>
-            <p>From menu & candidate web sources to production-ready websites. Hosted free on GitHub Pages.</p>
+            <p class="font-semibold text-slate-700">Official Hospitality Websites</p>
+            <p>Crafted from authentic menus and verified business facts. Hosted on GitHub Pages.</p>
         </div>
     </footer>
 
@@ -268,7 +408,7 @@ HTML;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Page Not Found — SupperSite AI</title>
+    <title>Website Not Found</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center p-6 text-slate-800">
@@ -276,13 +416,13 @@ HTML;
         <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl mx-auto">
             🍽️
         </div>
-        <h1 class="text-2xl font-bold text-slate-900 font-serif">Website or Page Not Found</h1>
+        <h1 class="text-2xl font-bold text-slate-900 font-serif">Website Not Found</h1>
         <p class="text-xs text-slate-500 leading-relaxed">
             The requested website route does not exist or has been unpublished by its owner.
         </p>
         <div class="pt-2">
             <a href="./" class="inline-flex px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs transition">
-                &larr; Back to Published Directory
+                &larr; Back to Directory
             </a>
         </div>
     </div>

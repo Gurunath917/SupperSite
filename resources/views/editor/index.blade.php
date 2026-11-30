@@ -195,19 +195,19 @@
                             </div>
                         </div>
 
-                        <!-- Regenerate with AI prompt toggle -->
+                        <!-- Regenerate prompt toggle -->
                         <button type="button" onclick="document.getElementById('ai-box-{{ $secKey }}').classList.toggle('hidden')"
                                 class="inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
-                            ⚡ AI Regenerate Section
+                            ⚡ Regenerate Section Copy
                         </button>
                     </div>
 
-                    <!-- AI Section Regeneration Collapsible Box -->
+                    <!-- Section Regeneration Collapsible Box -->
                     <div id="ai-box-{{ $secKey }}" class="hidden bg-amber-50/70 p-4 border-b border-amber-200 space-y-2">
                         <form action="{{ route('editor.regenerateSection', [$business, $secKey]) }}" method="POST" class="space-y-2">
                             @csrf
                             <label class="block text-xs font-bold text-amber-900">
-                                Specific AI Instructions for {{ $meta['name'] }} (Optional):
+                                Custom Instructions for {{ $meta['name'] }} (Optional):
                             </label>
                             <div class="flex gap-2">
                                 <input type="text" name="instructions" placeholder="e.g. Make headline more warm and welcoming, emphasize family recipes"
@@ -217,7 +217,7 @@
                                 </button>
                             </div>
                             <p class="text-[11px] text-amber-700">
-                                Generation will receive strictly verified facts. Non-factual hallucinations are filtered out.
+                                Grounded strictly in verified business facts.
                             </p>
                         </form>
                     </div>

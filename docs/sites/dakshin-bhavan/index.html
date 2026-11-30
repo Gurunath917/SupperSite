@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
-    <title>Dakshin Bhavan · Pune | Official Website</title>
+    <title>Dakshin Bhavan · Pune, Maharashtra | Official Website</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -33,17 +33,17 @@
 
     <style>
         :root {
-            --theme-primary: #d97706;
-            --theme-primary-dark: #92400e;
-            --theme-accent: #ea580c;
-            --theme-bg: #fffdfa;
-            --theme-card-bg: #ffffff;
-            --theme-dark-sec: #451a03;
-            --theme-text: #1e293b;
-            --theme-muted: #64748b;
-            --theme-border: rgba(217, 119, 6, 0.15);
-            --theme-badge-bg: #fef3c7;
-            --theme-badge-text: #92400e;
+            --theme-primary: #d4af37;
+            --theme-primary-dark: #b8860b;
+            --theme-accent: #f3e8c8;
+            --theme-bg: #090d16;
+            --theme-card-bg: #131b2e;
+            --theme-dark-sec: #030712;
+            --theme-text: #f8fafc;
+            --theme-muted: #94a3b8;
+            --theme-border: rgba(212, 175, 55, 0.25);
+            --theme-badge-bg: rgba(212, 175, 55, 0.15);
+            --theme-badge-text: #d4af37;
         }
         body {
             font-family: Inter, system-ui, sans-serif;
@@ -104,7 +104,7 @@
         }
     </style>
 </head>
-<body class="antialiased selection:bg-amber-300 selection:text-slate-900 min-h-screen flex flex-col ">
+<body class="antialiased selection:bg-amber-300 selection:text-slate-900 min-h-screen flex flex-col dark bg-slate-950 text-slate-100">
 
     <!-- Accessible Skip to Menu Link -->
     <a href="#menu" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2.5 focus:bg-amber-400 focus:text-slate-950 focus:font-bold focus:rounded-xl focus:shadow-2xl focus:outline-none focus:ring-2 focus:ring-amber-300">
@@ -129,7 +129,7 @@
                     </span>
                 </div>
                                     <span class="text-[11px] uppercase tracking-widest font-semibold text-amber-400/90">
-                        Pune
+                        Pune, Maharashtra
                     </span>
                             </a>
 
@@ -138,18 +138,28 @@
                 <a href="#about" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">About</a>
                 <a href="#menu" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">Menu</a>
                 <a href="#hours" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">Hours & Location</a>
+                                    <a href="#gallery" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">Gallery</a>
                                 <a href="#contact" class="hover:text-amber-400 transition focus:outline-none focus-visible:text-amber-400">Contact</a>
             </nav>
 
             <!-- Actions: Book Table / Contact Us & Phone -->
             <div class="hidden sm:flex items-center space-x-3">
-                                    <a href="#contact"
-                       class="px-4 py-2 rounded-full text-xs font-bold text-slate-950 shadow-sm transition hover:shadow-amber-500/20 hover:scale-105 active:scale-95 flex items-center space-x-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-                       style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
-                        <span aria-hidden="true">✉️</span>
-                        <span>Contact Us</span>
+                                                            <button type="button" onclick="openReservationModal()"
+                                class="px-4 py-2 rounded-full text-xs font-bold text-slate-950 shadow-sm transition hover:shadow-amber-500/20 hover:scale-105 active:scale-95 flex items-center space-x-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                                style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
+                            <span aria-hidden="true">📅</span>
+                            <span>Book a Table</span>
+                        </button>
+                                    
+                                    <a href="tel:+918767766097"
+                       class="inline-flex items-center px-3.5 py-2 rounded-full text-xs font-semibold border border-amber-400/30 bg-black/40 text-amber-300 hover:bg-black/60 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                       title="Call +91 8767766097">
+                        <svg class="w-3.5 h-3.5 mr-1" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 4V3z"></path>
+                        </svg>
+                        <span class="hidden lg:inline">+91 8767766097</span>
+                        <span class="lg:hidden">Call</span>
                     </a>
-                
                             </div>
 
             <!-- Mobile Hamburger Toggle -->
@@ -170,16 +180,22 @@
             <a href="#about" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 border-b border-slate-800 focus:outline-none focus-visible:text-amber-400">About Our Kitchen</a>
             <a href="#menu" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 border-b border-slate-800 focus:outline-none focus-visible:text-amber-400">Menu & Offerings</a>
             <a href="#hours" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 border-b border-slate-800 focus:outline-none focus-visible:text-amber-400">Hours & Directions</a>
+                            <a href="#gallery" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 border-b border-slate-800 focus:outline-none focus-visible:text-amber-400">Photo Gallery</a>
                         <a href="#contact" onclick="toggleMobileMenu()" class="block py-2.5 text-sm font-semibold hover:text-amber-400 focus:outline-none focus-visible:text-amber-400">Contact & Reservations</a>
 
             <div class="pt-2 flex flex-col gap-2">
-                                    <a href="#contact" onclick="toggleMobileMenu()"
-                       class="w-full py-3 rounded-xl text-xs font-bold text-slate-950 shadow-sm flex items-center justify-center space-x-1.5"
-                       style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
-                        <span aria-hidden="true">✉️</span>
-                        <span>Contact Us</span>
+                                                            <button type="button" onclick="toggleMobileMenu(); openReservationModal();"
+                                class="w-full py-3 rounded-xl text-xs font-bold text-slate-950 shadow-sm flex items-center justify-center space-x-1.5"
+                                style="background: linear-gradient(135deg, #f59e0b 0%, #d4af37 100%);">
+                            <span aria-hidden="true">📅</span>
+                            <span>Book a Table</span>
+                        </button>
+                                    
+                                    <a href="tel:+918767766097"
+                       class="w-full py-3 rounded-xl text-xs font-bold text-center bg-slate-900 border border-slate-700 text-slate-200 flex items-center justify-center space-x-1.5">
+                        <span aria-hidden="true">📞</span>
+                        <span>Call Us: +91 8767766097</span>
                     </a>
-                
                             </div>
         </div>
     </header>
@@ -190,32 +206,54 @@
              class="relative overflow-hidden min-h-[82vh] sm:min-h-[86vh] md:min-h-[90vh] flex items-center justify-center text-white py-20 sm:py-28 md:py-36 px-4"
              style="background-color: #080a10;">
 
-                    <!-- Ambient Dark Gold & Charcoal Palette Fallback -->
-            <div class="absolute inset-0 z-0 pointer-events-none"
-                 style="background: radial-gradient(circle at 50% 25%, rgba(212, 175, 55, 0.16) 0%, rgba(8, 10, 16, 0.95) 75%, #050608 100%);"></div>
+                    <!-- Responsive Owner Uploaded Photo with Modern WebP Picture Tag -->
+            <picture class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+                <source srcset="../../storage/businesses/6/dwi5qAU51O9raxY7iYm0gBzkpSQHrmN12lad14Ia.png" type="image/webp">
+                <img src="../../storage/businesses/6/dwi5qAU51O9raxY7iYm0gBzkpSQHrmN12lad14Ia.png"
+                     alt="Dakshin Bhavan ambiance"
+                     fetchpriority="high"
+                     loading="eager"
+                     decoding="async"
+                     class="w-full h-full object-cover object-center transform scale-100 filter contrast-[1.08] saturate-[1.15] brightness-[0.98] transition-transform duration-700">
+            </picture>
+            <!-- Crystal-Clear Cinematic Overlay: Clear Midsection to Showcase Food Details with Balanced Vignette -->
+            <div class="absolute inset-0 z-[1] pointer-events-none"
+                 style="background: linear-gradient(180deg, rgba(8, 10, 16, 0.62) 0%, rgba(8, 10, 16, 0.26) 32%, rgba(8, 10, 16, 0.30) 65%, rgba(8, 10, 16, 0.88) 100%);"></div>
+            <div class="absolute inset-0 z-[2] pointer-events-none"
+                 style="background: radial-gradient(ellipse at center, transparent 38%, rgba(8, 10, 16, 0.52) 100%);"></div>
+            <div class="absolute inset-0 z-[3] pointer-events-none"
+                 style="background: radial-gradient(circle at 50% 36%, rgba(245, 158, 11, 0.08) 0%, transparent 60%);"></div>
         
         <!-- Main Hero Content Container (Optimized for Mobile, Tablet, and Desktop) -->
         <div class="max-w-4xl mx-auto text-center space-y-6 sm:space-y-8 relative z-10">
 
             <!-- Optional Verified Badges (Cuisine & City displayed ONLY when verified, or custom badge) -->
                             <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3" aria-label="Verified restaurant tags">
+                                            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/65 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-md">
+                            <span aria-hidden="true">🍽️</span>
+                            <span>South Indian</span>
+                        </span>
                                                                 <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/65 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-md">
                             <span aria-hidden="true">📍</span>
-                            <span>Pune</span>
+                            <span>Pune, Maharashtra</span>
                         </span>
-                                                        </div>
+                                                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wider bg-black/65 border border-amber-400/40 text-amber-300 backdrop-blur-md shadow-md">
+                            <span aria-hidden="true">✨</span>
+                            <span>100% Pure Vegetarian</span>
+                        </span>
+                                    </div>
             
             <!-- Primary Restaurant H1 (Grand Typography, Gold/Cream Contrast) -->
             <h1 id="hero-heading"
                 class="font-serif-title text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold tracking-tight text-[#fffdfa] leading-[1.08] drop-shadow-2xl"
                 style="text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.95);">
-                Dakshin Bhavan
+                HERITAGE SOUTH INDIAN PURE VEG CAFE
             </h1>
 
             <!-- Concise Subtitle Generated Strictly from Verified Business Facts -->
                             <p class="text-base sm:text-xl md:text-2xl text-[#f3ede1] font-light max-w-2xl mx-auto leading-relaxed drop-shadow-lg"
                    style="text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);">
-                    Experience authentic, flavorful dishes prepared with care and tradition.
+                    Bringing the authentic soul, comforting flavors, and rich culinary rituals of traditional Tamil, Karnataka, and Udupi kitchens to Pune.
                 </p>
             
             <!-- Call-to-Action Group -->
@@ -231,44 +269,52 @@
                 </a>
 
                 <!-- Secondary Action: Book a Table ONLY when valid booking/phone exists; Otherwise Contact Us -->
-                                    <a href="#contact"
-                       class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-semibold text-sm tracking-wide bg-white/10 hover:bg-white/20 border border-amber-300/40 hover:border-amber-300/70 text-[#fffdfa] backdrop-blur-md transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">
-                        <span>Contact Us</span>
-                        <span aria-hidden="true">&rarr;</span>
-                    </a>
-                            </div>
+                                                            <button type="button" onclick="openReservationModal()"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full font-semibold text-sm tracking-wide bg-white/10 hover:bg-white/20 border border-amber-300/40 hover:border-amber-300/70 text-[#fffdfa] backdrop-blur-md transition-all duration-300 shadow-lg hover:scale-105 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                            <span>Book a Table</span>
+                            <span aria-hidden="true">&rarr;</span>
+                        </button>
+                                                </div>
         </div>
     </section>
 
     <!-- About Section -->
-    <section id="about" class="py-20 md:py-28 bg-white">
+    <section id="about" class="py-20 md:py-28 bg-slate-900">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 space-y-10">
             <div class="text-center space-y-2">
                 <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--theme-primary)">Welcome</span>
-                <h2 class="font-serif-title text-3xl md:text-4xl font-bold text-slate-900">
+                <h2 class="font-serif-title text-3xl md:text-4xl font-bold text-white">
                     Our Story
                 </h2>
                                     <p class="text-sm font-medium italic font-serif-title" style="color: var(--theme-accent)">
-                        A tradition of great taste and quality
+                        HERITAGE SOUTH INDIAN PURE VEG CAFE
                     </p>
                             </div>
 
-            <div class="prose prose-lg max-w-none text-center leading-relaxed font-light text-slate-600">
-                <p>Large plate-sized soft and spongy steamed rice cake, drizzled generously with molten A2 ghee and spicy gunpowder podi.</p>
+            <div class="prose prose-lg max-w-none text-center leading-relaxed font-light text-slate-300">
+                <p>Dakshin Bhavan brings the authentic soul, comforting flavors, and rich culinary rituals of traditional Tamil, Karnataka, and Udupi kitchens to Pune. Our master chefs prepare daily batters from hand-picked grains, naturally fermented for 14 hours in stone wet grinders. Every dish is seasoned with cold-pressed gingelly oil, pure A2 cow ghee, and freshly roasted curry leaves. We welcome guests all day for hot tiffin breakfasts, wholesome meals, and frothy degree filter coffee.</p>
             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 text-center">
                                             <div class="p-6 rounded-2xl border space-y-2 transition shadow-2xs hover:shadow-md theme-card">
                             <span class="text-2xl">✨</span>
-                            <div class="text-sm font-semibold text-slate-800">Authentic preparation</div>
+                            <div class="text-sm font-semibold text-slate-200">100% Pure Vegetarian Traditional South Indian Kitchen</div>
                         </div>
                                             <div class="p-6 rounded-2xl border space-y-2 transition shadow-2xs hover:shadow-md theme-card">
                             <span class="text-2xl">✨</span>
-                            <div class="text-sm font-semibold text-slate-800">Quality ingredients</div>
+                            <div class="text-sm font-semibold text-slate-200">14-Hour Naturally Fermented Batter Ground in Traditional Stone Mills</div>
                         </div>
                                             <div class="p-6 rounded-2xl border space-y-2 transition shadow-2xs hover:shadow-md theme-card">
                             <span class="text-2xl">✨</span>
-                            <div class="text-sm font-semibold text-slate-800">Traditional recipes</div>
+                            <div class="text-sm font-semibold text-slate-200">Prepared with Pure A2 Desi Cow Ghee &amp; Cold-Pressed Sesame Oil</div>
+                        </div>
+                                            <div class="p-6 rounded-2xl border space-y-2 transition shadow-2xs hover:shadow-md theme-card">
+                            <span class="text-2xl">✨</span>
+                            <div class="text-sm font-semibold text-slate-200">Authentic Kumbakonam Degree Filter Coffee Brewed in Traditional Brass Davarah</div>
+                        </div>
+                                            <div class="p-6 rounded-2xl border space-y-2 transition shadow-2xs hover:shadow-md theme-card">
+                            <span class="text-2xl">✨</span>
+                            <div class="text-sm font-semibold text-slate-200">Outdoor Garden Seating &amp; Clean Hygiene-Certified Kitchen</div>
                         </div>
                                     </div>
                     </div>
@@ -279,11 +325,11 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
             <div class="text-center space-y-2">
                 <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--theme-primary)">Culinary Offerings</span>
-                <h2 class="font-serif-title text-3xl md:text-5xl font-bold text-slate-900">
+                <h2 class="font-serif-title text-3xl md:text-5xl font-bold text-white">
                     Our Menu
                 </h2>
                 <p class="text-sm max-w-xl mx-auto" style="color: var(--theme-muted)">
-                    Explore our freshly prepared specialties made to satisfy your cravings.
+                    Explore our authentic selection of South Indian tiffins, golden crisp dosas, comforting rice dishes, and traditional sips.
                 </p>
             </div>
 
@@ -295,8 +341,20 @@
                             All Items
                         </button>
                                                     <button type="button" onclick="filterMenuCategory('cat-0', this)"
-                                    class="cat-pill px-4 py-2 rounded-full text-xs font-semibold transition shadow-2xs border bg-white text-slate-700 border-slate-200 hover:border-slate-300">
-                                Signature Tiffin &amp; Steamed Specialties
+                                    class="cat-pill px-4 py-2 rounded-full text-xs font-semibold transition shadow-2xs border bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+                                SIGNATURE TIFFIN &amp; STEAMED SPECIALTIES
+                            </button>
+                                                    <button type="button" onclick="filterMenuCategory('cat-1', this)"
+                                    class="cat-pill px-4 py-2 rounded-full text-xs font-semibold transition shadow-2xs border bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+                                GOLDEN CRISP DOSA CORNER
+                            </button>
+                                                    <button type="button" onclick="filterMenuCategory('cat-2', this)"
+                                    class="cat-pill px-4 py-2 rounded-full text-xs font-semibold transition shadow-2xs border bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+                                RICE DISHES &amp; SWEETS
+                            </button>
+                                                    <button type="button" onclick="filterMenuCategory('cat-3', this)"
+                                    class="cat-pill px-4 py-2 rounded-full text-xs font-semibold transition shadow-2xs border bg-slate-800 text-slate-300 border-slate-700 hover:bg-slate-700">
+                                KUMBAKONAM DEGREE FILTER COFFEE &amp; SIPS
                             </button>
                                             </div>
 
@@ -308,7 +366,7 @@
                             </span>
                             <input type="text" id="dish-search-input" onkeyup="searchMenuItems()"
                                    placeholder="Search menu (e.g. Pasta, Margherita, Tiramisù...)"
-                                   class="w-full pl-9 pr-4 py-2.5 text-xs rounded-full border shadow-2xs focus:outline-none focus:ring-2 bg-white border-slate-200 text-slate-900 focus:ring-amber-500">
+                                   class="w-full pl-9 pr-4 py-2.5 text-xs rounded-full border shadow-2xs focus:outline-none focus:ring-2 bg-slate-900 border-slate-700 text-white focus:ring-amber-500">
                         </div>
                     </div>
                 </div>
@@ -318,21 +376,29 @@
                                             <div class="menu-category-group space-y-6" data-category="cat-0">
                             <div class="border-b pb-2 flex items-center justify-between" style="border-color: var(--theme-border)">
                                 <h3 class="font-serif-title text-2xl font-bold" style="color: var(--theme-primary-dark)">
-                                    Signature Tiffin &amp; Steamed Specialties
+                                    SIGNATURE TIFFIN &amp; STEAMED SPECIALTIES
                                 </h3>
                                 <span class="text-xs font-medium italic" style="color: var(--theme-muted)">Fresh to order</span>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card "
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
                                          data-dish-name="thatte idli with desi ghee &amp; podi"
-                                         data-dish-desc="large plate-sized soft and spongy steamed rice cake, drizzled generously with molten a2 ghee and spicy gunpowder podi."
-                                         >
+                                         data-dish-desc="large plate-sized soft and spongy steamed rice cake, drizzled generously with molten a2 ghee and spicy gunpowder podi, served with coconut chutney."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/dwi5qAU51O9raxY7iYm0gBzkpSQHrmN12lad14Ia.png', 'Thatte Idli with Desi Ghee &amp; Podi · ₹90')" >
 
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/dwi5qAU51O9raxY7iYm0gBzkpSQHrmN12lad14Ia.png" alt="Thatte Idli with Desi Ghee &amp; Podi"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
                                         
                                         <div class="flex-1 space-y-2">
                                             <div class="flex items-start justify-between gap-3">
-                                                <h4 class="font-bold text-base text-slate-900">
+                                                <h4 class="font-bold text-base text-white">
                                                     Thatte Idli with Desi Ghee &amp; Podi
                                                 </h4>
                                                                                                     <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
@@ -342,7 +408,472 @@
                                                                                             </div>
 
                                                                                             <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
-                                                    Large plate-sized soft and spongy steamed rice cake, drizzled generously with molten A2 ghee and spicy gunpowder podi.
+                                                    Large plate-sized soft and spongy steamed rice cake, drizzled generously with molten A2 ghee and spicy gunpowder podi, served with coconut chutney.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="crispy medu vada sambar (2 pcs)"
+                                         data-dish-desc="golden crispy lentil doughnuts with fluffy interior, served with hot aromatic drumstick sambar and coconut chutney."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/hfEsCTqaXNVbtxv0tklDy6nWaLyEH1uQotHLEdo6.png', 'Crispy Medu Vada Sambar (2 Pcs) · ₹80')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/hfEsCTqaXNVbtxv0tklDy6nWaLyEH1uQotHLEdo6.png" alt="Crispy Medu Vada Sambar (2 Pcs)"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Crispy Medu Vada Sambar (2 Pcs)
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹80
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Golden crispy lentil doughnuts with fluffy interior, served with hot aromatic drumstick sambar and coconut chutney.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="rava idli with sagu &amp; ghee"
+                                         data-dish-desc="steamed semolina cakes tempered with mustard seeds, curry leaves, ginger, cashews, and pure ghee, served with potato sagu."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/RyuYU641i4ksCpFqOJ8SvhGEY3fylAPaT7Zm1azw.png', 'Rava Idli with Sagu &amp; Ghee · ₹85')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/RyuYU641i4ksCpFqOJ8SvhGEY3fylAPaT7Zm1azw.png" alt="Rava Idli with Sagu &amp; Ghee"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Rava Idli with Sagu &amp; Ghee
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹85
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Steamed semolina cakes tempered with mustard seeds, curry leaves, ginger, cashews, and pure ghee, served with potato sagu.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="podi mini ghee idlis (14 pcs)"
+                                         data-dish-desc="bite-sized button idlis tossed in spiced gun powder and bubbling hot desi ghee."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/SZGPhevQLBLUBfQv8SiHARCfY63UBBxp6owpxr53.png', 'Podi Mini Ghee Idlis (14 Pcs) · ₹110')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/SZGPhevQLBLUBfQv8SiHARCfY63UBBxp6owpxr53.png" alt="Podi Mini Ghee Idlis (14 Pcs)"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Podi Mini Ghee Idlis (14 Pcs)
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹110
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Bite-sized button idlis tossed in spiced gun powder and bubbling hot desi ghee.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                            </div>
+                        </div>
+                                            <div class="menu-category-group space-y-6" data-category="cat-1">
+                            <div class="border-b pb-2 flex items-center justify-between" style="border-color: var(--theme-border)">
+                                <h3 class="font-serif-title text-2xl font-bold" style="color: var(--theme-primary-dark)">
+                                    GOLDEN CRISP DOSA CORNER
+                                </h3>
+                                <span class="text-xs font-medium italic" style="color: var(--theme-muted)">Fresh to order</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="ghee podi roast masala dosa"
+                                         data-dish-desc="paper-thin crispy fermented rice crepe roasted in pure ghee, smeared with spicy gun powder, and filled with spiced potato masala."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/KJ079yG0go6qYB82JZXbLU6FK7ku8pdfVhpCLgz7.png', 'Ghee Podi Roast Masala Dosa · ₹140')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/KJ079yG0go6qYB82JZXbLU6FK7ku8pdfVhpCLgz7.png" alt="Ghee Podi Roast Masala Dosa"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Ghee Podi Roast Masala Dosa
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹140
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Paper-thin crispy fermented rice crepe roasted in pure ghee, smeared with spicy gun powder, and filled with spiced potato masala.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="mysore masala dosa"
+                                         data-dish-desc="crisp golden dosa coated with spicy red garlic-chili paste, stuffed with tempered spiced potato bhaji and fresh cilantro."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/PXd5j7TvMyWEtsGXtOVk0QZfh42APbi4HVqk7hwJ.png', 'Mysore Masala Dosa · ₹130')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/PXd5j7TvMyWEtsGXtOVk0QZfh42APbi4HVqk7hwJ.png" alt="Mysore Masala Dosa"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Mysore Masala Dosa
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹130
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Crisp golden dosa coated with spicy red garlic-chili paste, stuffed with tempered spiced potato bhaji and fresh cilantro.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="rava onion masala dosa"
+                                         data-dish-desc="crispy, lacy semolina crepe studded with finely chopped onions, green chilies, crushed peppercorns, and cumin."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/JHzH59W7StT8vKCi8I26nGOdzsVDnYIX1goMrCdr.png', 'Rava Onion Masala Dosa · ₹120')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/JHzH59W7StT8vKCi8I26nGOdzsVDnYIX1goMrCdr.png" alt="Rava Onion Masala Dosa"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Rava Onion Masala Dosa
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹120
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Crispy, lacy semolina crepe studded with finely chopped onions, green chilies, crushed peppercorns, and cumin.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="cheese chilli garlic dosa"
+                                         data-dish-desc="fusion dosa filled with grated mozzarella, chopped green chilies, and roasted garlic chutney."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/5WPzDl0NrSgS8bGvK3hC1EuXn8oJ6BoPc1O7ry1t.png', 'Cheese Chilli Garlic Dosa · ₹150')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/5WPzDl0NrSgS8bGvK3hC1EuXn8oJ6BoPc1O7ry1t.png" alt="Cheese Chilli Garlic Dosa"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Cheese Chilli Garlic Dosa
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹150
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Fusion dosa filled with grated mozzarella, chopped green chilies, and roasted garlic chutney.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                            </div>
+                        </div>
+                                            <div class="menu-category-group space-y-6" data-category="cat-2">
+                            <div class="border-b pb-2 flex items-center justify-between" style="border-color: var(--theme-border)">
+                                <h3 class="font-serif-title text-2xl font-bold" style="color: var(--theme-primary-dark)">
+                                    RICE DISHES &amp; SWEETS
+                                </h3>
+                                <span class="text-xs font-medium italic" style="color: var(--theme-muted)">Fresh to order</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="bisibele bath with ghee &amp; boondi"
+                                         data-dish-desc="wholesome karnataka specialty of rice, lentils, and mixed garden vegetables slow-cooked with freshly ground spice paste, topped with pure ghee and spicy boondi."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/121t6v7DM4glTYPmYFOxHYFVeNpR8BQG59MeoYId.png', 'Bisibele Bath with Ghee &amp; Boondi · ₹110')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/121t6v7DM4glTYPmYFOxHYFVeNpR8BQG59MeoYId.png" alt="Bisibele Bath with Ghee &amp; Boondi"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Bisibele Bath with Ghee &amp; Boondi
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹110
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Wholesome Karnataka specialty of rice, lentils, and mixed garden vegetables slow-cooked with freshly ground spice paste, topped with pure ghee and spicy boondi.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="curd rice with mustard tadka"
+                                         data-dish-desc="soft mashed rice mixed with home-set cool yogurt, tempered with mustard seeds, curry leaves, ginger, and ruby pomegranate seeds."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/9xo6YAVF2014O0yUg48SyGGrGncF5sTalXfxLskq.png', 'Curd Rice with Mustard Tadka · ₹95')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/9xo6YAVF2014O0yUg48SyGGrGncF5sTalXfxLskq.png" alt="Curd Rice with Mustard Tadka"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Curd Rice with Mustard Tadka
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹95
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Soft mashed rice mixed with home-set cool yogurt, tempered with mustard seeds, curry leaves, ginger, and ruby pomegranate seeds.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="pineapple sheera kesari"
+                                         data-dish-desc="traditional semolina dessert slow-cooked in pure ghee with fresh pineapple chunks, green cardamom, and toasted cashews."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/dwi5qAU51O9raxY7iYm0gBzkpSQHrmN12lad14Ia.png', 'Pineapple Sheera Kesari · ₹70')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/dwi5qAU51O9raxY7iYm0gBzkpSQHrmN12lad14Ia.png" alt="Pineapple Sheera Kesari"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Pineapple Sheera Kesari
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹70
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Traditional semolina dessert slow-cooked in pure ghee with fresh pineapple chunks, green cardamom, and toasted cashews.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                            </div>
+                        </div>
+                                            <div class="menu-category-group space-y-6" data-category="cat-3">
+                            <div class="border-b pb-2 flex items-center justify-between" style="border-color: var(--theme-border)">
+                                <h3 class="font-serif-title text-2xl font-bold" style="color: var(--theme-primary-dark)">
+                                    KUMBAKONAM DEGREE FILTER COFFEE &amp; SIPS
+                                </h3>
+                                <span class="text-xs font-medium italic" style="color: var(--theme-muted)">Fresh to order</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="kumbakonam degree filter coffee"
+                                         data-dish-desc="strong, frothy traditional south indian coffee made with freshly ground chicory-coffee beans and thick boiling milk, served in traditional brass davarah-tumbler."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/hfEsCTqaXNVbtxv0tklDy6nWaLyEH1uQotHLEdo6.png', 'Kumbakonam Degree Filter Coffee · ₹45')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/hfEsCTqaXNVbtxv0tklDy6nWaLyEH1uQotHLEdo6.png" alt="Kumbakonam Degree Filter Coffee"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Kumbakonam Degree Filter Coffee
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹45
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Strong, frothy traditional South Indian coffee made with freshly ground chicory-coffee beans and thick boiling milk, served in traditional brass davarah-tumbler.
+                                                </p>
+                                            
+                                                                                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                            Vegetarian
+                                                        </span>
+                                                                                                    </div>
+                                                                                    </div>
+                                    </div>
+                                                                                                        <div class="dish-card rounded-2xl border p-4 sm:p-5 flex gap-4 items-start theme-card cursor-pointer"
+                                         data-dish-name="fresh tender coconut water"
+                                         data-dish-desc="sweet natural green coconut served chilled."
+                                          onclick="openPhotoLightbox('../../storage/businesses/6/RyuYU641i4ksCpFqOJ8SvhGEY3fylAPaT7Zm1azw.png', 'Fresh Tender Coconut Water · ₹60')" >
+
+                                                                                    <!-- Dish Photo Thumbnail -->
+                                            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 bg-slate-100 relative group">
+                                                <img src="../../storage/businesses/6/RyuYU641i4ksCpFqOJ8SvhGEY3fylAPaT7Zm1azw.png" alt="Fresh Tender Coconut Water"
+                                                     class="w-full h-full object-cover group-hover:scale-108 transition duration-300">
+                                                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition flex items-center justify-center text-white text-xs">
+                                                    🔍
+                                                </div>
+                                            </div>
+                                        
+                                        <div class="flex-1 space-y-2">
+                                            <div class="flex items-start justify-between gap-3">
+                                                <h4 class="font-bold text-base text-white">
+                                                    Fresh Tender Coconut Water
+                                                </h4>
+                                                                                                    <span class="font-bold text-xs sm:text-sm whitespace-nowrap px-2.5 py-1 rounded-lg border shadow-2xs"
+                                                          style="background-color: var(--theme-badge-bg); color: var(--theme-badge-text); border-color: var(--theme-border)">
+                                                        ₹60
+                                                    </span>
+                                                                                            </div>
+
+                                                                                            <p class="text-xs leading-relaxed" style="color: var(--theme-muted)">
+                                                    Sweet natural green coconut served chilled.
                                                 </p>
                                             
                                                                                             <div class="flex flex-wrap gap-1.5 pt-1">
@@ -350,10 +881,7 @@
                                                             Vegetarian
                                                         </span>
                                                                                                             <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                            Spicy
-                                                        </span>
-                                                                                                            <span class="inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                                            Pure Desi Ghee
+                                                            Vegan
                                                         </span>
                                                                                                     </div>
                                                                                     </div>
@@ -369,11 +897,11 @@
     </section>
 
     <!-- Hours & Location Section -->
-    <section id="hours" class="py-20 md:py-28 bg-white">
+    <section id="hours" class="py-20 md:py-28 bg-slate-900">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 space-y-12">
             <div class="text-center space-y-2">
                 <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--theme-primary)">Visit Us</span>
-                <h2 class="font-serif-title text-3xl md:text-4xl font-bold text-slate-900">
+                <h2 class="font-serif-title text-3xl md:text-4xl font-bold text-white">
                     Hours &amp; Location
                 </h2>
             </div>
@@ -385,18 +913,18 @@
                         <div class="flex items-start space-x-4">
                             <span class="text-2xl">📍</span>
                             <div>
-                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-900">Address</h3>
-                                <p class="text-sm mt-1 leading-relaxed text-slate-700">Contact us for address details</p>
-                                                                    <p class="text-xs mt-1" style="color: var(--theme-muted)">Please reach out for directions and location information.</p>
+                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-300">Address</h3>
+                                <p class="text-sm mt-1 leading-relaxed text-slate-100">Shop 4-6, Fergusson College Road, Deccan Gymkhana, Pune, Maharashtra 411004</p>
+                                                                    <p class="text-xs mt-1" style="color: var(--theme-muted)">Located on Fergusson College Road in Deccan Gymkhana, Pune.</p>
                                                             </div>
                         </div>
 
                                                     <div class="flex items-start space-x-4">
                                 <span class="text-2xl">📞</span>
                                 <div>
-                                    <h3 class="font-bold text-xs uppercase tracking-wider text-slate-900">Telephone</h3>
-                                    <a href="tel:" class="text-sm font-semibold hover:underline" style="color: var(--theme-primary)">
-                                        Contact us for phone details
+                                    <h3 class="font-bold text-xs uppercase tracking-wider text-slate-300">Telephone</h3>
+                                    <a href="tel:+918767766097" class="text-sm font-semibold hover:underline" style="color: var(--theme-primary)">
+                                        +91 8767766097
                                     </a>
                                 </div>
                             </div>
@@ -404,15 +932,15 @@
                                                     <div class="flex items-start space-x-4">
                                 <span class="text-2xl">✉️</span>
                                 <div>
-                                    <h3 class="font-bold text-xs uppercase tracking-wider text-slate-900">Email</h3>
-                                    <a href="mailto:Contact us for email details" class="text-sm hover:underline" style="color: var(--theme-primary)">
-                                        Contact us for email details
+                                    <h3 class="font-bold text-xs uppercase tracking-wider text-slate-300">Email</h3>
+                                    <a href="mailto:namaste@dakshinbhavan.com" class="text-sm hover:underline" style="color: var(--theme-primary)">
+                                        namaste@dakshinbhavan.com
                                     </a>
                                 </div>
                             </div>
                                             </div>
 
-                                            <a href="https://maps.google.com/?q=Dakshin+Bhavan+Contact+us+for+address+details" target="_blank"
+                                            <a href="https://maps.google.com/?q=Dakshin+Bhavan+Shop+4-6%2C+Fergusson+College+Road%2C+Deccan+Gymkhana%2C+Pune%2C+Maharashtra+411004" target="_blank"
                            class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition shadow-sm">
                             <span>Get Directions on Google Maps</span>
                             <span class="ml-1.5">&rarr;</span>
@@ -425,7 +953,7 @@
                         <span class="text-2xl">🕒</span>
                         <div class="w-full space-y-3">
                             <div class="flex items-center justify-between">
-                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-900">Opening Hours</h3>
+                                <h3 class="font-bold text-xs uppercase tracking-wider text-slate-300">Opening Hours</h3>
                                 <!-- Live indicator -->
                                 <span id="hours-live-pill" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping"></span>
@@ -433,8 +961,8 @@
                                 </span>
                             </div>
 
-                            <div id="raw-hours-text" class="p-4 rounded-2xl border text-sm font-medium whitespace-pre-line leading-relaxed bg-slate-50 border-slate-200 text-slate-800">
-                                Contact us for hours
+                            <div id="raw-hours-text" class="p-4 rounded-2xl border text-sm font-medium whitespace-pre-line leading-relaxed bg-slate-800/80 border-slate-700 text-slate-100">
+                                Mon-Sun 07:00 AM - 10:30 PM
                             </div>
 
                             <p class="text-[11px] leading-tight" style="color: var(--theme-muted)">
@@ -448,6 +976,176 @@
     </section>
 
     <!-- Photo Gallery (if images present) -->
+            <section id="gallery" class="py-20 md:py-28 border-t" style="background-color: var(--theme-bg); border-color: var(--theme-border)">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+                <div class="text-center space-y-2">
+                    <span class="text-xs uppercase tracking-widest font-bold" style="color: var(--theme-primary)">Atmosphere & Dishes</span>
+                    <h2 class="font-serif-title text-3xl md:text-4xl font-bold text-white">
+                        Gallery
+                    </h2>
+                    <p class="text-sm max-w-xl mx-auto" style="color: var(--theme-muted)">
+                        A glimpse of our authentic dishes and ambiance
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/dwi5qAU51O9raxY7iYm0gBzkpSQHrmN12lad14Ia.png', 'Thatte Idli with Desi Ghee &amp; Podi.png')">
+                            <img src="../../storage/businesses/6/dwi5qAU51O9raxY7iYm0gBzkpSQHrmN12lad14Ia.png" alt="Thatte Idli with Desi Ghee &amp; Podi.png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Thatte Idli with Desi Ghee &amp; Podi.png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/hfEsCTqaXNVbtxv0tklDy6nWaLyEH1uQotHLEdo6.png', 'Crispy Medu Vada Sambar (2 Pcs).png')">
+                            <img src="../../storage/businesses/6/hfEsCTqaXNVbtxv0tklDy6nWaLyEH1uQotHLEdo6.png" alt="Crispy Medu Vada Sambar (2 Pcs).png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Crispy Medu Vada Sambar (2 Pcs).png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/RyuYU641i4ksCpFqOJ8SvhGEY3fylAPaT7Zm1azw.png', 'Rava Idli with Sagu &amp; Ghee.png')">
+                            <img src="../../storage/businesses/6/RyuYU641i4ksCpFqOJ8SvhGEY3fylAPaT7Zm1azw.png" alt="Rava Idli with Sagu &amp; Ghee.png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Rava Idli with Sagu &amp; Ghee.png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/SZGPhevQLBLUBfQv8SiHARCfY63UBBxp6owpxr53.png', 'Podi Mini Ghee Idlis (14 Pcs).png')">
+                            <img src="../../storage/businesses/6/SZGPhevQLBLUBfQv8SiHARCfY63UBBxp6owpxr53.png" alt="Podi Mini Ghee Idlis (14 Pcs).png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Podi Mini Ghee Idlis (14 Pcs).png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/KJ079yG0go6qYB82JZXbLU6FK7ku8pdfVhpCLgz7.png', 'Ghee Podi Roast Masala Dosa.png')">
+                            <img src="../../storage/businesses/6/KJ079yG0go6qYB82JZXbLU6FK7ku8pdfVhpCLgz7.png" alt="Ghee Podi Roast Masala Dosa.png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Ghee Podi Roast Masala Dosa.png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/PXd5j7TvMyWEtsGXtOVk0QZfh42APbi4HVqk7hwJ.png', 'Mysore Masala Dosa.png')">
+                            <img src="../../storage/businesses/6/PXd5j7TvMyWEtsGXtOVk0QZfh42APbi4HVqk7hwJ.png" alt="Mysore Masala Dosa.png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Mysore Masala Dosa.png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/JHzH59W7StT8vKCi8I26nGOdzsVDnYIX1goMrCdr.png', 'Rava Onion Masala Dosa.png')">
+                            <img src="../../storage/businesses/6/JHzH59W7StT8vKCi8I26nGOdzsVDnYIX1goMrCdr.png" alt="Rava Onion Masala Dosa.png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Rava Onion Masala Dosa.png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/5WPzDl0NrSgS8bGvK3hC1EuXn8oJ6BoPc1O7ry1t.png', 'Cheese Chilli Garlic Dosa.png')">
+                            <img src="../../storage/businesses/6/5WPzDl0NrSgS8bGvK3hC1EuXn8oJ6BoPc1O7ry1t.png" alt="Cheese Chilli Garlic Dosa.png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Cheese Chilli Garlic Dosa.png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/121t6v7DM4glTYPmYFOxHYFVeNpR8BQG59MeoYId.png', 'Bisibele Bath with Ghee &amp; Boondi.png')">
+                            <img src="../../storage/businesses/6/121t6v7DM4glTYPmYFOxHYFVeNpR8BQG59MeoYId.png" alt="Bisibele Bath with Ghee &amp; Boondi.png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Bisibele Bath with Ghee &amp; Boondi.png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/9xo6YAVF2014O0yUg48SyGGrGncF5sTalXfxLskq.png', 'Curd Rice with Mustard Tadka.png')">
+                            <img src="../../storage/businesses/6/9xo6YAVF2014O0yUg48SyGGrGncF5sTalXfxLskq.png" alt="Curd Rice with Mustard Tadka.png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Curd Rice with Mustard Tadka.png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                                                    <div class="group relative overflow-hidden rounded-2xl aspect-square bg-slate-100 border border-slate-200/80 shadow-2xs hover:shadow-lg cursor-pointer theme-card transition duration-300"
+                             onclick="openPhotoLightbox('../../storage/businesses/6/DVA5vvSak7ih9cctvnpI3uawvB3MMcUjnoavKWod.png', 'Dakshin Bhavan.png')">
+                            <img src="../../storage/businesses/6/DVA5vvSak7ih9cctvnpI3uawvB3MMcUjnoavKWod.png" alt="Dakshin Bhavan.png"
+                                 loading="lazy"
+                                 decoding="async"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition duration-300 p-4 flex flex-col justify-end">
+                                <span class="text-white text-xs font-semibold">Dakshin Bhavan.png</span>
+                                <span class="text-amber-300 text-[10px] mt-0.5 flex items-center space-x-1">
+                                    <span>🔍</span>
+                                    <span>Click to view full photo</span>
+                                </span>
+                            </div>
+                        </div>
+                                    </div>
+            </div>
+        </section>
     
     <!-- Contact & Reservation CTA Section -->
     <section id="contact" class="py-20 md:py-28 text-white relative overflow-hidden" style="background: linear-gradient(135deg, var(--theme-dark-sec) 0%, #030712 100%)">
@@ -458,7 +1156,7 @@
                     Get in Touch
                 </h2>
                 <p class="text-slate-200/90 text-sm md:text-base max-w-xl mx-auto font-light leading-relaxed">
-                    We would love to hear from you. Reach out to us for any inquiries.
+                    We would love to welcome you. Visit us for authentic South Indian tiffins and filter coffee, or reach out to us with any queries.
                 </p>
             </div>
 
@@ -470,26 +1168,35 @@
                     <span>Reserve Online Now</span>
                 </button>
 
+                                    <a href="tel:+918767766097"
+                       class="px-8 py-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-sm transition flex items-center space-x-2">
+                        <span>📞</span>
+                        <span>Call: +91 8767766097</span>
+                    </a>
                             </div>
         </div>
     </section>
 
     <!-- Public Footer -->
-    <footer class="border-t py-8 text-xs bg-slate-900 border-slate-800 text-slate-400">
+    <footer class="border-t py-8 text-xs bg-slate-950 border-slate-800 text-slate-400">
         <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
                 &copy; 2026 Dakshin Bhavan. All rights reserved.
             </div>
             <div class="flex items-center space-x-2 text-slate-500">
-                <span>Verified Snapshot · Powered by</span>
-                <a href="http://127.0.0.1:8000" class="font-semibold text-amber-400 hover:underline">SupperSite AI</a>
-                                    <span>· Published Nov 29, 2026</span>
+                <span>Official Hospitality Website</span>
+                                    <span>· Updated Nov 30, 2026</span>
                             </div>
         </div>
     </footer>
 
     <!-- Sticky Bottom Mobile Action Bar (Mobile Only) -->
     <div class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 p-2.5 flex items-center gap-2 shadow-lg">
+                    <a href="tel:+918767766097"
+               class="flex-1 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold text-center flex items-center justify-center space-x-1 border border-slate-200 dark:border-slate-700">
+                <span>📞</span>
+                <span>Call Us</span>
+            </a>
                 <button type="button" onclick="openReservationModal()"
                 class="flex-1 py-3 rounded-xl text-white text-xs font-bold text-center flex items-center justify-center space-x-1 shadow-sm"
                 style="background-color: var(--theme-primary)">
@@ -609,6 +1316,11 @@
                                 <span>💬</span>
                                 <span>Book via WhatsApp</span>
                             </button>
+                                                            <a href="tel:+918767766097"
+                                   class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-white font-semibold text-xs transition flex items-center justify-center space-x-1 border border-slate-200 dark:border-slate-700">
+                                    <span>📞</span>
+                                    <span>Call to Book</span>
+                                </a>
                                                     </div>
                     </div>
                 </form>
@@ -640,7 +1352,7 @@
                             <div>
                                 <span class="text-[10px] uppercase font-bold tracking-widest text-amber-600 dark:text-amber-400 block">Reservation Slip</span>
                                 <h5 class="text-base font-bold text-slate-900 dark:text-white font-serif-title">Dakshin Bhavan</h5>
-                                                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Contact us for address details</p>
+                                                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Shop 4-6, Fergusson College Road, Deccan Gymkhana, Pune, Maharashtra 411004</p>
                                                             </div>
                             <div class="text-right shrink-0">
                                 <span class="text-[9px] text-slate-400 uppercase tracking-wider block font-semibold">Booking ID</span>
@@ -908,7 +1620,7 @@
 
         // Send confirmation receipt to WhatsApp
         function sendReceiptToWhatsApp() {
-            const bizPhone = '';
+            const bizPhone = '+918767766097';
             const b = currentBookingReceipt || {
                 refNo: 'BK-CONFIRMED',
                 name: document.getElementById('res-name').value || 'Guest',
@@ -944,7 +1656,7 @@
 
         // WhatsApp direct booking helper
         function sendViaWhatsApp() {
-            const bizPhone = '';
+            const bizPhone = '+918767766097';
             const name = document.getElementById('res-name').value || 'Guest';
             const date = document.getElementById('res-date').value || 'Today';
             const time = document.getElementById('res-time').value || 'Evening';
