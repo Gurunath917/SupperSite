@@ -31,6 +31,7 @@ class PublishController extends Controller
 
         try {
             \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+            $this->triggerGitSync();
         } catch (\Throwable $e) {
             // Non-blocking static sync
         }
@@ -48,6 +49,7 @@ class PublishController extends Controller
 
         try {
             \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+            $this->triggerGitSync();
         } catch (\Throwable $e) {
         }
 
@@ -120,12 +122,38 @@ class PublishController extends Controller
     {
         $published = PublishedSite::where('slug', $slug)->latest()->first();
 
+        // If published snapshot exists but the business itself is no longer published (e.g. draft/unpublished), show unpublished page
+        if ($published && $published->business && $published->business->status !== 'published') {
+            $business = $published->business;
+            return response()->view('public.unpublished', compact('business'), 404);
+        }
+
         if (!$published) {
-            // Check if business exists with this slug but is unpublished
-            $business = Business::where('slug', $slug)->first();
-            if ($business) {
-                return response()->view('public.unpublished', compact('business'), 404);
+            // Find matching business by exact slug, prefix, or name slug
+            $business = Business::where('slug', $slug)
+                ->orWhere('slug', 'like', $slug . '-%')
+                ->first();
+
+            if (!$business) {
+                $allBusinesses = Business::all();
+                foreach ($allBusinesses as $b) {
+                    if (\Illuminate\Support\Str::slug($b->name) === $slug) {
+                        $business = $b;
+                        break;
+                    }
+                }
             }
+
+            if ($business) {
+                if ($business->status === 'published' && $business->latestPublishedSite) {
+                    $published = $business->latestPublishedSite;
+                } else {
+                    return response()->view('public.unpublished', compact('business'), 404);
+                }
+            }
+        }
+
+        if (!$published) {
             abort(404, 'Website not found.');
         }
 
@@ -138,5 +166,26 @@ class PublishController extends Controller
         $isPreview = false;
 
         return view('public.site', compact('published', 'businessData', 'sections', 'theme', 'verifiedFacts', 'publishedAt', 'isPreview'));
+    }
+
+    /**
+     * Trigger background deployment to GitHub Pages (non-blocking).
+     */
+    protected function triggerGitSync(): void
+    {
+        try {
+            if (app()->environment('testing')) {
+                return;
+            }
+
+            if (PHP_OS_FAMILY === 'Windows') {
+                $script = base_path('publish-to-github-pages.bat');
+                if (file_exists($script)) {
+                    pclose(popen("start /B cmd /c \"call \"{$script}\" --headless > nul 2>&1\"", "r"));
+                }
+            }
+        } catch (\Throwable $e) {
+            // Silently ignore deployment background errors
+        }
     }
 }

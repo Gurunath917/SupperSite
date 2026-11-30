@@ -23,4 +23,4 @@ echo ======================================================================
 echo   SUCCESS! All websites are live at:
 echo   https://gurunath917.github.io/SupperSite/
 echo ======================================================================
-pause
+if not "%1"=="--headless" pause

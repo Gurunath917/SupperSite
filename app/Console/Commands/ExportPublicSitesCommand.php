@@ -34,8 +34,19 @@ class ExportPublicSitesCommand extends Command
             $this->info("✓ Copied and web-optimized images to {$storageDest}");
         }
 
-        // 4. Fetch only genuine published sites (exclude automated test slugs)
+        // 4. Fetch genuine published sites and all businesses (exclude automated test slugs)
+        $businesses = Business::where('slug', 'not like', 'test-%')
+            ->where('slug', 'not like', '%test%')
+            ->where('slug', 'not like', 'sunset-grill%')
+            ->where('slug', 'not like', 'original-pasta-house%')
+            ->where('slug', 'not like', 'pizzaria-bella%')
+            ->where('slug', 'not like', 'coastal-seafood%')
+            ->get();
+
         $publishedSites = PublishedSite::with('business')
+            ->whereHas('business', function ($query) {
+                $query->where('status', 'published');
+            })
             ->where('slug', 'not like', 'test-%')
             ->where('slug', 'not like', '%test%')
             ->where('slug', 'not like', 'sunset-grill%')
@@ -44,13 +55,7 @@ class ExportPublicSitesCommand extends Command
             ->where('slug', 'not like', 'coastal-seafood%')
             ->get();
 
-        if ($publishedSites->isEmpty()) {
-            $this->warn('No genuine published sites found to export.');
-            File::put("{$dest}/index.html", $this->generateDirectoryHtml([]));
-            File::put("{$dest}/404.html", $this->generate404Html());
-            return Command::SUCCESS;
-        }
-
+        $activeSlugs = [];
         $exportedList = [];
 
         foreach ($publishedSites as $published) {
@@ -90,6 +95,8 @@ class ExportPublicSitesCommand extends Command
             File::ensureDirectoryExists("{$dest}/{$slug}");
             File::put("{$dest}/{$slug}/index.html", $htmlDepth1);
 
+            $activeSlugs[$slug] = true;
+
             // Clean shorthand name alias (e.g. hotel-maratha-darbar, dakshin-bhavan)
             $cleanNameSlug = \Illuminate\Support\Str::slug($businessData['name']);
             if (!empty($cleanNameSlug) && $cleanNameSlug !== $slug) {
@@ -97,6 +104,7 @@ class ExportPublicSitesCommand extends Command
                 File::put("{$dest}/sites/{$cleanNameSlug}/index.html", $htmlDepth2);
                 File::ensureDirectoryExists("{$dest}/{$cleanNameSlug}");
                 File::put("{$dest}/{$cleanNameSlug}/index.html", $htmlDepth1);
+                $activeSlugs[$cleanNameSlug] = true;
                 $this->info("  ↳ Created clean alias: /sites/{$cleanNameSlug}/");
             }
 
@@ -123,6 +131,38 @@ class ExportPublicSitesCommand extends Command
                 'published_at' => $published->published_at?->format('M d, Y') ?? 'Recently',
             ];
         }
+
+        // Export Unpublished notices for draft/unpublished businesses
+        foreach ($businesses as $biz) {
+            if ($biz->status !== 'published') {
+                $slug = $biz->slug;
+                $cleanNameSlug = \Illuminate\Support\Str::slug($biz->name);
+
+                $unpubHtmlDepth2 = $this->generateUnpublishedHtml($biz->name, $biz->city ?? '', '../../index.html');
+                $unpubHtmlDepth1 = $this->generateUnpublishedHtml($biz->name, $biz->city ?? '', '../index.html');
+
+                File::ensureDirectoryExists("{$dest}/sites/{$slug}");
+                File::put("{$dest}/sites/{$slug}/index.html", $unpubHtmlDepth2);
+
+                File::ensureDirectoryExists("{$dest}/{$slug}");
+                File::put("{$dest}/{$slug}/index.html", $unpubHtmlDepth1);
+
+                $activeSlugs[$slug] = true;
+
+                if (!empty($cleanNameSlug) && $cleanNameSlug !== $slug) {
+                    File::ensureDirectoryExists("{$dest}/sites/{$cleanNameSlug}");
+                    File::put("{$dest}/sites/{$cleanNameSlug}/index.html", $unpubHtmlDepth2);
+                    File::ensureDirectoryExists("{$dest}/{$cleanNameSlug}");
+                    File::put("{$dest}/{$cleanNameSlug}/index.html", $unpubHtmlDepth1);
+                    $activeSlugs[$cleanNameSlug] = true;
+                }
+
+                $this->info("✓ Set unpublished notice: {$biz->name} -> /sites/{$slug}/");
+            }
+        }
+
+        // Clean obsolete/orphaned site directories
+        $this->cleanObsoleteDirectories($dest, $activeSlugs);
 
         // Generate the Directory / Landing Page at docs/index.html
         $indexHtml = $this->generateDirectoryHtml($exportedList);
@@ -429,5 +469,69 @@ HTML;
 </body>
 </html>
 HTML;
+    }
+
+    protected function generateUnpublishedHtml(string $businessName, string $city = '', string $backUrl = '../../index.html'): string
+    {
+        $escapedName = htmlspecialchars($businessName);
+        $escapedCity = htmlspecialchars($city);
+        $cityHtml = !empty($escapedCity) ? "<p class=\"text-xs text-slate-500\">{$escapedCity}</p>" : '';
+
+        return <<<HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Not Published Yet - {$escapedName}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-6 text-slate-800 font-sans">
+    <div class="max-w-md w-full bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-5 shadow-sm">
+        <div class="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl mx-auto">
+            🚧
+        </div>
+        <div class="space-y-1">
+            <h1 class="text-xl font-bold text-slate-900 font-serif">{$escapedName}</h1>
+            {$cityHtml}
+        </div>
+        <div class="bg-amber-50 rounded-xl p-4 text-xs text-amber-900 leading-relaxed border border-amber-200">
+            This business website is currently in draft preparation and has not yet been published by the owner.
+        </div>
+        <div class="pt-2">
+            <a href="{$backUrl}" class="inline-flex px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+                &larr; Back to SupperSite Directory
+            </a>
+        </div>
+    </div>
+</body>
+</html>
+HTML;
+    }
+
+    protected function cleanObsoleteDirectories(string $dest, array $activeSlugs): void
+    {
+        // Clean docs/sites/*
+        if (File::isDirectory("{$dest}/sites")) {
+            foreach (File::directories("{$dest}/sites") as $dir) {
+                $dirName = basename($dir);
+                if (!isset($activeSlugs[$dirName])) {
+                    File::deleteDirectory($dir);
+                    $this->info("  ↳ Removed obsolete directory: docs/sites/{$dirName}");
+                }
+            }
+        }
+
+        // Clean docs/* (top-level aliases)
+        if (File::isDirectory($dest)) {
+            $protected = ['sites', 'storage', '.git'];
+            foreach (File::directories($dest) as $dir) {
+                $dirName = basename($dir);
+                if (!in_array($dirName, $protected) && !isset($activeSlugs[$dirName])) {
+                    File::deleteDirectory($dir);
+                    $this->info("  ↳ Removed obsolete directory: docs/{$dirName}");
+                }
+            }
+        }
     }
 }
