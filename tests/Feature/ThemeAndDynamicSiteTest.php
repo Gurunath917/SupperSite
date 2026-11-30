@@ -578,4 +578,52 @@ MENU;
         $response->assertSee('Signature Tiffin &amp; Steamed Specialties', false);
         $response->assertDontSee('&amp;amp;', false);
     }
+
+    public function test_dashboard_shows_delete_draft_button_for_drafted_businesses_and_deletes_successfully(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        // 1. Create a drafted business
+        $draftBusiness = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Khandeshi Rasoi Draft',
+            'city' => 'Jalgaon',
+            'status' => 'draft',
+            'slug' => 'khandeshi-rasoi-draft',
+        ]);
+
+        // 2. Create a published business
+        $publishedBusiness = Business::create([
+            'user_id' => $user->id,
+            'name' => 'Kolhapuri Swad Published',
+            'city' => 'Kolhapur',
+            'status' => 'published',
+            'slug' => 'kolhapuri-swad-published',
+        ]);
+
+        // Check dashboard for user
+        $dashboardResponse = $this->actingAs($user)->get(route('dashboard'));
+        $dashboardResponse->assertStatus(200);
+
+        // Drafted business shows Delete Draft button and form
+        $dashboardResponse->assertSee('Delete Draft');
+        $dashboardResponse->assertSee(route('businesses.destroy', $draftBusiness));
+
+        // Published business shows View Public Site link
+        $dashboardResponse->assertSee('View Public Site');
+        $dashboardResponse->assertSee('/sites/' . $publishedBusiness->slug);
+
+        // Other unauthorized user cannot delete the draft business
+        $unauthDelete = $this->actingAs($otherUser)->delete(route('businesses.destroy', $draftBusiness));
+        $unauthDelete->assertStatus(403);
+        $this->assertDatabaseHas('businesses', ['id' => $draftBusiness->id]);
+
+        // Owner deletes draft business successfully
+        $deleteResponse = $this->actingAs($user)->delete(route('businesses.destroy', $draftBusiness));
+        $deleteResponse->assertRedirect(route('dashboard'));
+        $deleteResponse->assertSessionHas('info', "Business 'Khandeshi Rasoi Draft' was deleted.");
+
+        $this->assertDatabaseMissing('businesses', ['id' => $draftBusiness->id]);
+    }
 }
