@@ -166,7 +166,7 @@ php artisan test
 4. `PublishAuthorizationAndSnapshotTest`: Verifies unauthenticated users and unauthorized users cannot publish, and verifies that later draft edits do NOT mutate the published snapshot at `/sites/{slug}` until republished.
 5. `JsonSectionValidationTest`: Verifies that valid section JSON is updated in drafts and malformed JSON syntax is rejected safely.
 
-https://drive.google.com/drive/folders/1retX9HPgTAMAF2rbFuPJiQhTkRCwWxoJ?usp=sharing
+
 demo video link
 https://drive.google.com/drive/folders/1retX9HPgTAMAF2rbFuPJiQhTkRCwWxoJ?usp=sharing
 
