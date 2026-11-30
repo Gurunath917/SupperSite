@@ -18,6 +18,7 @@ class BusinessController extends Controller
 
     public function index()
     {
+        @set_time_limit(60);
         $businesses = Auth::user()->businesses()->withCount(['sources', 'confirmedFacts', 'openConflicts'])->latest()->get();
         return view('businesses.index', compact('businesses'));
     }
@@ -64,6 +65,13 @@ class BusinessController extends Controller
         $this->authorizeBusiness($business);
         $name = $business->name;
         $business->delete();
+
+        try {
+            if (!app()->environment('testing')) {
+                \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+            }
+        } catch (\Throwable $e) {
+        }
 
         return redirect()->route('dashboard')->with('info', "Business '{$name}' was deleted.");
     }

@@ -30,8 +30,9 @@ class PublishController extends Controller
         $published = $this->publishingService->publish($business, Auth::user());
 
         try {
-            \Illuminate\Support\Facades\Artisan::call('sites:export-static');
-            $this->triggerGitSync();
+            if (!app()->environment('testing')) {
+                \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+            }
         } catch (\Throwable $e) {
             // Non-blocking static sync
         }
@@ -48,8 +49,9 @@ class PublishController extends Controller
         $this->publishingService->unpublish($business);
 
         try {
-            \Illuminate\Support\Facades\Artisan::call('sites:export-static');
-            $this->triggerGitSync();
+            if (!app()->environment('testing')) {
+                \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+            }
         } catch (\Throwable $e) {
         }
 
@@ -71,7 +73,9 @@ class PublishController extends Controller
         try {
             $newSlug = $this->publishingService->updateSlug($business, $request->input('slug'));
             try {
-                \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+                if (!app()->environment('testing')) {
+                    \Illuminate\Support\Facades\Artisan::call('sites:export-static');
+                }
             } catch (\Throwable $e) {
             }
             return back()->with('success', "Website URL slug successfully updated to /sites/{$newSlug}");
@@ -166,26 +170,5 @@ class PublishController extends Controller
         $isPreview = false;
 
         return view('public.site', compact('published', 'businessData', 'sections', 'theme', 'verifiedFacts', 'publishedAt', 'isPreview'));
-    }
-
-    /**
-     * Trigger background deployment to GitHub Pages (non-blocking).
-     */
-    protected function triggerGitSync(): void
-    {
-        try {
-            if (app()->environment('testing')) {
-                return;
-            }
-
-            if (PHP_OS_FAMILY === 'Windows') {
-                $script = base_path('publish-to-github-pages.bat');
-                if (file_exists($script)) {
-                    pclose(popen("start /B cmd /c \"call \"{$script}\" --headless > nul 2>&1\"", "r"));
-                }
-            }
-        } catch (\Throwable $e) {
-            // Silently ignore deployment background errors
-        }
     }
 }
